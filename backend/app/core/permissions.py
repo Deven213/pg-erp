@@ -1,7 +1,8 @@
 """Roles and the authenticated principal.
 
-Role names are stored in the `roles` table (RoleUpsert.name). The backend compares them case-insensitively.
-The mobile app maps `owner` and `resident` to its two experiences; `super_admin` is platform staff.
+Role names live in the `roles` table. Existing roles (Supabase, Dec 2026): owner, manager, accountant, caretaker,
+super_admin. Compared case-insensitively. accountant/caretaker get no management access until a permission matrix
+is agreed. There is no resident role yet (residents arrive with Phase 8).
 """
 
 import uuid
@@ -9,11 +10,14 @@ from dataclasses import dataclass, field
 
 SUPER_ADMIN = "super_admin"
 OWNER = "owner"
-ADMIN = "admin"  # owner-appointed manager with full business access (optional)
+MANAGER = "manager"  # owner-appointed manager with full business access
+ADMIN = "admin"  # alias accepted for compatibility; not present in the database today
+ACCOUNTANT = "accountant"
+CARETAKER = "caretaker"
 RESIDENT = "resident"
 
 #: Roles allowed to manage a business's own data (properties, structure, users).
-MANAGE_ROLES = frozenset({OWNER, ADMIN})
+MANAGE_ROLES = frozenset({OWNER, MANAGER, ADMIN})
 
 
 @dataclass(frozen=True)

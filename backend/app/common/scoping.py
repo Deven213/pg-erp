@@ -29,7 +29,8 @@ def check_tenant_write(db: Session, principal: Principal, data: dict[str, Any], 
     and may not move a record to another business."""
     requested = data.get("tenant_id")
     if principal.is_super_admin:
-        if requested is not None and db.get(Tenant, requested) is None:
+        tenant = db.get(Tenant, requested) if requested is not None else None
+        if requested is not None and (tenant is None or tenant.is_deleted):
             raise NotFound("The business was not found.")
         return
     if requested is not None and requested != principal.tenant_id:

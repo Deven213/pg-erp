@@ -7,9 +7,11 @@ from app.modules.roles.models import Role
 
 
 def guard(db, principal, data, existing):
-    if "role_id" in data and db.get(Role, data["role_id"]) is None:
+    role = db.get(Role, data["role_id"]) if "role_id" in data else None
+    if "role_id" in data and (role is None or role.is_deleted):
         raise NotFound("The role was not found.")
-    if "permission_id" in data and db.get(Permission, data["permission_id"]) is None:
+    perm = db.get(Permission, data["permission_id"]) if "permission_id" in data else None
+    if "permission_id" in data and (perm is None or perm.is_deleted):
         raise NotFound("The permission was not found.")
 
 

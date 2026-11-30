@@ -3,8 +3,10 @@ businesses is a platform (super admin) action."""
 
 from app.common.crud import ResourceSpec
 from app.core.exceptions import Forbidden
+from app.modules.properties.models import Property
 from app.modules.tenants.models import Tenant
 from app.modules.tenants.schemas import TenantOut, TenantUpsert
+from app.modules.users.models import User
 
 
 def scope(stmt, principal):
@@ -28,5 +30,6 @@ SPEC: ResourceSpec[Tenant] = ResourceSpec(
     plural="Businesses",
     scope=scope,
     guard=guard,
+    children=[(Property.tenant_id, "properties"), (User.tenant_id, "users")],
     order_by=[Tenant.business_name],
 )

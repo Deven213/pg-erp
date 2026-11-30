@@ -4,12 +4,14 @@ from app.common.crud import CrudService, ResourceSpec
 from app.common.scoping import require_parent, restrict
 from app.modules.buildings.models import Building
 from app.modules.buildings.schemas import BuildingOut, BuildingUpsert
+from app.modules.floors.models import Floor
 from app.modules.properties import service as properties
 from app.modules.properties.models import Property
 
 
 def scope(stmt, principal):
-    return restrict(stmt.join(Property, Building.property_id == Property.id), principal, Property.tenant_id)
+    stmt = stmt.join(Property, Building.property_id == Property.id).where(Property.is_deleted.is_(False))
+    return restrict(stmt, principal, Property.tenant_id)
 
 
 def guard(db, principal, data, existing):
@@ -24,5 +26,6 @@ SPEC: ResourceSpec[Building] = ResourceSpec(
     plural="Buildings",
     scope=scope,
     guard=guard,
+    children=[(Floor.building_id, "floors")],
     order_by=[Building.building_name],
 )

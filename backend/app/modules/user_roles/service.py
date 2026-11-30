@@ -22,7 +22,7 @@ def guard(db, principal, data, existing):
     if user is None or user.tenant_id != tenant_id:
         raise NotFound("The user was not found in this business.")
     role = db.get(Role, data.get("role_id", existing.role_id if existing else None))
-    if role is None:
+    if role is None or role.is_deleted:
         raise NotFound("The role was not found.")
     if normalise_role(role.name) == SUPER_ADMIN and not principal.is_super_admin:
         raise Forbidden("Only platform administrators can grant this role.")

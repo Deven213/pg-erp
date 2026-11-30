@@ -1,11 +1,11 @@
 from sqlalchemy import String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.common.models import Base, IdMixin, TimestampMixin
+from app.common.models import Base, CreatedAtMixin, IdMixin, SoftDeleteMixin, UpdatedAtMixin
 
 
-class Tenant(IdMixin, TimestampMixin, Base):
-    """A PG business. Every business record belongs to exactly one tenant."""
+class Tenant(IdMixin, SoftDeleteMixin, CreatedAtMixin, UpdatedAtMixin, Base):
+    """A PG business (table: tenants). Every business record belongs to exactly one tenant."""
 
     __tablename__ = "tenants"
 
@@ -16,4 +16,4 @@ class Tenant(IdMixin, TimestampMixin, Base):
     address: Mapped[str | None] = mapped_column(Text)
     city: Mapped[str | None] = mapped_column(String(100))
     state: Mapped[str | None] = mapped_column(String(100))
-    status: Mapped[str] = mapped_column(String(20), nullable=False, default="active")
+    status: Mapped[str] = mapped_column(String(20), nullable=False, default="active", server_default="active")

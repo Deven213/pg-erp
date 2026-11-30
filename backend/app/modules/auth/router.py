@@ -1,4 +1,4 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Request
 
 from app.api.deps import CurrentPrincipal, DbSession
 from app.core.exceptions import AuthFailed
@@ -12,13 +12,15 @@ router = APIRouter(prefix="/auth", tags=["Authentication"])
 
 
 @router.post("/login", response_model=ApiResponse[TokenData], summary="Login")
-def login(body: LoginRequest, db: DbSession):
-    return ok("Login successful.", AuthService(db).login(body.email, body.password))
+def login(body: LoginRequest, db: DbSession, request: Request):
+    service = AuthService(db, request.headers.get("User-Agent"))
+    return ok("Login successful.", service.login(body.email, body.password))
 
 
 @router.post("/refresh", response_model=ApiResponse[TokenData], summary="Refresh")
-def refresh(body: RefreshRequest, db: DbSession):
-    return ok("Token refreshed successfully.", AuthService(db).refresh(body.refresh_token))
+def refresh(body: RefreshRequest, db: DbSession, request: Request):
+    service = AuthService(db, request.headers.get("User-Agent"))
+    return ok("Token refreshed successfully.", service.refresh(body.refresh_token))
 
 
 @router.post("/logout", response_model=ApiResponse[None], summary="Logout")

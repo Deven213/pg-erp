@@ -1,10 +1,10 @@
 """Generic, tenant-aware CRUD used by the resource modules.
 
 Every resource in the PG ERP API follows one pattern (OpenAPI v0.1.0):
-    GET    /resource          list (scoped to the caller's business)
+    GET    /resource          list (scoped to the caller's business, soft-deleted rows hidden)
     GET    /resource?id=uuid  one record
     POST   /resource          create (no id) or update (with id) — fields not sent are left unchanged
-    DELETE /resource/{param}  delete
+    DELETE /resource/{param}  soft delete (is_deleted = true); refused while active child records exist
 
 A module supplies a ResourceSpec (model, schemas, scope, guards); this file supplies the service and router.
 Business rules stay in each module's service.py; queries stay here and in module repositories.
@@ -23,7 +23,7 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import DbSession
 from app.common.models import Base
-from app.core.exceptions import NotFound
+from app.core.exceptions import Conflict, NotFound
 from app.core.permissions import Principal
 from app.core.responses import ApiResponse, ok
 
@@ -48,7 +48,11 @@ class ResourceSpec(Generic[M]):
     guard: GuardFn | None = None
     #: Transforms the incoming data before writing (e.g. hash a password).
     prepare: PrepareFn | None = None
+    #: Runs before a soft delete (extra checks or side effects such as revoking sessions). Raises AppError.
     delete_guard: DeleteGuardFn | None = None
+    #: Active child records that block a delete: (child foreign-key column, plural label),
+    #: e.g. (Building.property_id, "buildings").
+    children: list[tuple[Any, str]] = field(default_factory=list)
     order_by: list[Any] = field(default_factory=list)
 
 
@@ -57,13 +61,14 @@ class CrudService(Generic[M]):
         self.spec, self.db, self.principal = spec, db, principal
 
     def _select(self) -> Select:
-        stmt = select(self.spec.model)
+        model = self.spec.model
+        stmt = select(model).where(model.is_deleted.is_(False))  # type: ignore[attr-defined]
         if self.spec.scope is not None:
             stmt = self.spec.scope(stmt, self.principal)
         return stmt
 
     def list(self) -> list[M]:
-        order = self.spec.order_by or [self.spec.model.created_at]  # type: ignore[attr-defined]
+        order = self.spec.order_by or [self.spec.model.id]  # type: ignore[attr-defined]
         return list(self.db.scalars(self._select().order_by(*order)).unique().all())
 
     def get(self, record_id: uuid.UUID) -> M:
@@ -98,10 +103,16 @@ class CrudService(Generic[M]):
         return obj
 
     def delete(self, record_id: uuid.UUID) -> None:
+        """Soft delete: the row stays in the database with is_deleted = true (history is kept)."""
         obj = self.get(record_id)
+        for fk_column, label in self.spec.children:
+            child = fk_column.class_
+            active = select(child.id).where(fk_column == obj.id, child.is_deleted.is_(False)).limit(1)
+            if self.db.scalars(active).first() is not None:
+                raise Conflict(f"Remove its {label} first.", message="Record still in use.")
         if self.spec.delete_guard:
             self.spec.delete_guard(self.db, self.principal, obj)
-        self.db.delete(obj)
+        obj.is_deleted = True  # type: ignore[attr-defined]
         self.db.commit()
 
 

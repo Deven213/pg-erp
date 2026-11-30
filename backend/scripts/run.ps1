@@ -11,6 +11,7 @@
     lint        ruff lint + format check
     contract    compare routes with docs\openapi-v0.1.0.json
     inspect-db  READ-ONLY inspection of the Supabase database from .env
+    verify-readonly  READ-ONLY check that models and queries work against Supabase
     serve       run the API at http://127.0.0.1:8000 (Swagger at /docs)
     alembic ... run an Alembic command, e.g. .\scripts\run.ps1 alembic upgrade head --sql
 #>
@@ -38,6 +39,7 @@ switch ($Command) {
   "lint"       { & $py -m ruff check app tests scripts; & $py -m ruff format --check app tests scripts }
   "contract"   { & $py scripts/compare_contract.py }
   "inspect-db" { & $py scripts/inspect_db.py }
+  "verify-readonly" { & $py scripts/verify_readonly.py }
   "serve"      { & $py -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000 }
   "alembic"    { & $py -m alembic @Rest }
   default      { Write-Host "Unknown command '$Command'. See the header of scripts/run.ps1."; exit 1 }

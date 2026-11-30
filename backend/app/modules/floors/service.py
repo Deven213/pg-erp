@@ -7,10 +7,15 @@ from app.modules.buildings.models import Building
 from app.modules.floors.models import Floor
 from app.modules.floors.schemas import FloorOut, FloorUpsert
 from app.modules.properties.models import Property
+from app.modules.rooms.models import Room
 
 
 def scope(stmt, principal):
-    stmt = stmt.join(Building, Floor.building_id == Building.id).join(Property, Building.property_id == Property.id)
+    stmt = (
+        stmt.join(Building, Floor.building_id == Building.id)
+        .join(Property, Building.property_id == Property.id)
+        .where(Building.is_deleted.is_(False), Property.is_deleted.is_(False))
+    )
     return restrict(stmt, principal, Property.tenant_id)
 
 
@@ -26,5 +31,6 @@ SPEC: ResourceSpec[Floor] = ResourceSpec(
     plural="Floors",
     scope=scope,
     guard=guard,
+    children=[(Room.floor_id, "rooms")],
     order_by=[Floor.floor_number],
 )

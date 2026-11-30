@@ -3,8 +3,11 @@
 FastAPI + SQLAlchemy 2 + PostgreSQL (Supabase). Serves the PG ERP mobile app (`../mobile`) over `/api/v1`.
 
 **Status (1 Dec 2026):**
-- **Done:** modular foundation, auth, and all 40 v0.1.0 operations with business isolation. Tested on an in-memory database.
-- **Not done yet:** connection to Supabase (waits for `.env`) and migrations (wait for the schema inspection).
+- **Done:** modular foundation, auth, and all 40 v0.1.0 operations with business isolation (34 tests).
+- **Connected to Supabase** (session pooler, read-only verified):
+  - The models match the existing schema exactly: soft delete through `is_deleted`, sessions in `auth_sessions`, per-table timestamps (`docs/database/EXISTING_SCHEMA.md`).
+  - Every model and scoped query was run read-only against the real database, and all of them passed (`scripts/run.ps1 verify-readonly`).
+- **Migrations:** `0001` is the baseline (no changes). `0002` closes Supabase's public API access to these tables. **Both are pending approval and not applied.**
 
 ## Architecture
 
@@ -47,7 +50,7 @@ tests/                    pytest. Runs on in-memory SQLite, never on Supabase
   Records carry every request field plus `id`, `created_at` and `updated_at`. Passwords are never returned.
 - **Login and refresh `data`:** `{ access_token, refresh_token, token_type, expires_in, user: { id, full_name, email, tenant_id, roles[] } }`. These are the fields the mobile app already reads.
 - **Updates:** POST with an `id` updates only the fields you send; nothing is wiped by omission.
-- **Deletes:** a parent that still has children is refused with 409. There is no silent cascade.
+- **Deletes are soft:** `is_deleted = true`, and the row and its history are kept. Deleted rows never appear in responses, and children of a deleted parent are hidden too. A parent that still has **active** children is refused with 409 ("Remove its buildings first."). Codes become reusable after a delete, because the unique indexes only cover active rows.
 - **New, additive endpoints:**
   - `GET /api/v1/auth/me`: current user, role and business.
   - `GET /health/database`: database reachability.

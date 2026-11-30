@@ -130,10 +130,10 @@ def test_users_hash_passwords_and_protect_self(app_client, world):
 
 def test_roles_are_platform_managed(app_client, world):
     owner = auth(app_client, "owner.a@example.com")
-    assert len(_ok(app_client.get("/api/v1/roles", headers=owner))) == 4
-    assert app_client.post("/api/v1/roles", json={"name": "manager"}, headers=owner).status_code == 403
+    assert len(_ok(app_client.get("/api/v1/roles", headers=owner))) == 6
+    assert app_client.post("/api/v1/roles", json={"name": "warden"}, headers=owner).status_code == 403
     root = auth(app_client, "root@example.com")
-    role = _ok(app_client.post("/api/v1/roles", json={"name": "manager"}, headers=root))
+    role = _ok(app_client.post("/api/v1/roles", json={"name": "warden"}, headers=root))
     perm = _ok(
         app_client.post(
             "/api/v1/permissions", json={"permission_key": "properties.manage", "module": "properties"}, headers=root
@@ -152,7 +152,7 @@ def test_user_role_assignment_rules(app_client, world):
         "/api/v1/user-roles",
         json={
             "user_id": str(world.resident_a.id),
-            "role_id": str(world.roles["admin"].id),
+            "role_id": str(world.roles["manager"].id),
             "tenant_id": str(world.tenant_a.id),
         },
         headers=h,

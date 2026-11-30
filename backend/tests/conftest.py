@@ -43,7 +43,9 @@ class World:
 
     def __init__(self, db):
         self.db = db
-        self.roles = {name: Role(name=name) for name in ("owner", "admin", "resident", "super_admin")}
+        # The roles that exist in Supabase today, plus resident (planned) for access tests.
+        names = ("owner", "manager", "accountant", "caretaker", "super_admin", "resident")
+        self.roles = {name: Role(name=name) for name in names}
         db.add_all(self.roles.values())
         self.tenant_a = Tenant(business_name="Sunrise PG", owner_name="Owner A", email="a@example.com")
         self.tenant_b = Tenant(business_name="Lotus PG", owner_name="Owner B", email="b@example.com")
@@ -56,12 +58,15 @@ class World:
         self.super_admin = self._user(self.platform, "root@example.com", "super_admin")
         db.commit()
 
+    _n = 0
+
     def _user(self, tenant, email, role):
+        World._n += 1
         user = User(
             tenant_id=tenant.id,
             full_name=email.split("@")[0],
             email=email,
-            mobile_number="9800000000",
+            mobile_number=f"98000{len(self.db.new) + self._n:05d}",
             password_hash=hash_password(PASSWORD),
         )
         self.db.add(user)

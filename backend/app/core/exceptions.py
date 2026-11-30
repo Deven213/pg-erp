@@ -73,6 +73,14 @@ class NotFound(AppError):
     error_message = "The requested record was not found."
 
 
+class Invalid(AppError):
+    """A business-rule validation failure the schema can't express (same envelope as request validation)."""
+
+    status_code = 422
+    message = "Request validation failed."
+    error_message = "Please check the request data and try again."
+
+
 class Conflict(AppError):
     status_code = 409
     message = "Conflict."

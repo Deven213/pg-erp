@@ -1,7 +1,7 @@
 """Imports every model so Base.metadata is complete (used by Alembic and tests)."""
 
 from app.common.models import Base
-from app.modules.auth.models import RefreshToken
+from app.modules.auth.models import AuthSession
 from app.modules.beds.models import Bed
 from app.modules.buildings.models import Building
 from app.modules.floors.models import Floor
@@ -16,13 +16,13 @@ from app.modules.user_roles.models import UserRole
 from app.modules.users.models import User
 
 __all__ = [
+    "AuthSession",
     "Base",
     "Bed",
     "Building",
     "Floor",
     "Permission",
     "Property",
-    "RefreshToken",
     "Role",
     "RolePermission",
     "Room",

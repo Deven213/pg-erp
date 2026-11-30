@@ -13,7 +13,11 @@ from app.modules.rooms.models import Room
 
 
 def scope(stmt, principal):
-    return restrict(rooms.join_to_property(stmt.join(Room, Bed.room_id == Room.id)), principal, Property.tenant_id)
+    return restrict(
+        rooms.join_to_property(stmt.join(Room, Bed.room_id == Room.id).where(Room.is_deleted.is_(False))),
+        principal,
+        Property.tenant_id,
+    )
 
 
 def guard(db, principal, data, existing):
