@@ -7,7 +7,11 @@ FastAPI + SQLAlchemy 2 + PostgreSQL (Supabase). Serves the PG ERP mobile app (`.
 - **Connected to Supabase** (session pooler, read-only verified):
   - The models match the existing schema exactly: soft delete through `is_deleted`, sessions in `auth_sessions`, per-table timestamps (`docs/database/EXISTING_SCHEMA.md`).
   - Every model and scoped query was run read-only against the real database, and all of them passed (`scripts/run.ps1 verify-readonly`).
-- **Migrations:** `0001` is the baseline (no changes). `0002` closes Supabase's public API access to these tables. **Both are pending approval and not applied.**
+- **Migrations applied on 1 Dec 2026, with approval:**
+  - `0001`: the baseline (stamp only, no schema change).
+  - `0002`: enables Row Level Security on all public tables and revokes every privilege from Supabase's `anon` and `authenticated` roles.
+  - Verified afterwards: no public tables are reachable by the API roles, the backend works, and the old Render backend is unaffected.
+- Run `scripts/run.ps1 check-exposure` any time; it's read-only. **Supabase's default privileges grant those roles TRUNCATE, TRIGGER and REFERENCES on new public tables**, so every future migration that creates a table must also enable RLS and revoke them.
 
 ## Architecture
 

@@ -4,16 +4,16 @@ Revision ID: 0002
 Revises: 0001
 Create Date: 2026-12-01
 
-WHY: inspection found Row Level Security OFF on all 13 public tables while the `anon` and `authenticated`
-roles hold privileges on them. Anyone with the project's anon key could read or change every row through
-Supabase's REST API — including users.password_hash. The mobile app never uses that API (it talks to the
-FastAPI backend only), so the fix is to close it:
-  - enable RLS with NO policies (denies anon/authenticated by default), and
-  - revoke their table privileges (defence in depth).
+WHY (hardening): inspection found Row Level Security OFF on all 13 public tables, and the `anon` and
+`authenticated` API roles still holding TRUNCATE, TRIGGER and REFERENCES on every table. They do NOT hold
+SELECT/INSERT/UPDATE/DELETE, so rows were not readable through the Data API; but public roles should hold
+nothing on these tables, and Supabase's security advisor flags tables without RLS. The mobile app never uses
+the Data API (it talks to the FastAPI backend only), so:
+  - enable RLS with NO policies (denies anon/authenticated by default if a grant is ever added), and
+  - revoke all their table privileges.
 
 SAFETY: no data is read, changed or deleted. The backend's database user has BYPASSRLS (verified), so the
-API keeps working. CHECK FIRST: if the old Render backend connects as `anon`/`authenticated` (e.g. through the
-supabase-py client) it would lose access — confirm it uses a Postgres connection (DB_* variables) before applying.
+API keeps working. The old Render backend cannot depend on anon/authenticated (they could not read rows).
 
 ROLLBACK: `alembic downgrade 0001` restores the previous state exactly.
 NOT APPLIED. Review the SQL with: scripts/run.ps1 alembic upgrade 0001:0002 --sql
@@ -42,6 +42,8 @@ TABLES = (
     "rooms",
     "beds",
     "room_amenities",
+    # Created by `alembic stamp`; Supabase's default privileges would otherwise expose it too.
+    "alembic_version",
 )
 
 
