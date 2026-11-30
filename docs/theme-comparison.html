@@ -1,0 +1,163 @@
+<title>PG ERP Theme Candidates</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: one row per theme, each holding the Owner Dashboard and Properties phone mockups side by side. */
+:root{--bg:#F4F4F2;--fg:#1D1F1E;--muted:#5D625F;--line:#DEDFDB;--panel:#FFFFFF;--font:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161817;--fg:#ECEDEA;--muted:#A3A8A4;--line:#2C302E;--panel:#1F2221;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#161817;--fg:#ECEDEA;--muted:#A3A8A4;--line:#2C302E;--panel:#1F2221;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 48px}
+.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:36px}
+header h1{font-size:26px;margin:0 0 6px;letter-spacing:-.3px;text-wrap:balance}
+header p{margin:0;color:var(--muted);max-width:68ch;line-height:1.5}
+.theme{display:grid;grid-template-columns:260px 1fr;gap:28px;align-items:start;padding-top:28px;border-top:1px solid var(--line)}
+.meta h2{margin:0 0 4px;font-size:20px}
+.meta p{margin:0 0 14px;color:var(--muted);line-height:1.5;font-size:14px}
+.sw{display:grid;grid-template-columns:1fr;gap:6px}
+.sw div{display:flex;align-items:center;gap:10px;font-size:13px}
+.sw i{width:28px;height:28px;border-radius:8px;border:1px solid rgba(0,0,0,.08);flex:none}
+.sw code{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.phones{display:flex;gap:20px;flex-wrap:wrap;min-width:0}
+@media (max-width:820px){.theme{grid-template-columns:1fr}}
+
+/* ---- phone mockup: every colour comes from --t-* tokens set per theme ---- */
+.phone{width:300px;max-width:100%;border-radius:30px;background:var(--t-bg);border:6px solid #111;overflow:hidden;color:var(--t-ink);font-size:13px;display:flex;flex-direction:column;box-shadow:0 10px 30px rgba(0,0,0,.12)}
+.cap{font-size:12px;color:var(--muted);margin-top:8px;text-align:center}
+.sb{height:22px;display:flex;justify-content:space-between;padding:4px 16px 0;font-size:11px;font-weight:600}
+.dev{background:var(--t-accentSoft);color:var(--t-accentDark);font-size:10px;font-weight:600;padding:4px 14px;display:flex;justify-content:space-between}
+.hd{padding:10px 14px 6px}
+.chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--t-stroke);background:var(--t-card);border-radius:99px;padding:5px 10px;font-size:11.5px;font-weight:600;margin-bottom:6px}
+.ttl{font-size:20px;font-weight:700;letter-spacing:-.2px}
+.sub{color:var(--t-ink2);font-size:12px}
+.body{padding:6px 14px 12px;display:flex;flex-direction:column;gap:10px;flex:1}
+.card{background:var(--t-card);border-radius:14px;padding:12px;border:var(--t-cardBorder);box-shadow:var(--t-cardShadow)}
+.hero{background:var(--t-brand);color:#fff;border-radius:18px;padding:14px}
+.hero .ov{font-size:10px;letter-spacing:.7px;text-transform:uppercase;color:var(--t-onBrandMuted);font-weight:600}
+.hero .big{font-size:26px;font-weight:700;margin:2px 0}
+.hero .cp{font-size:12px;color:var(--t-onBrandSoft)}
+.bar{height:6px;border-radius:3px;background:rgba(255,255,255,.16);margin:10px 0;overflow:hidden}
+.bar b{display:block;height:100%;background:var(--t-accent);border-radius:3px}
+.hrow{display:flex;gap:8px}
+.hrow div{flex:1;font-size:10.5px;color:var(--t-onBrandMuted)}
+.hrow strong{display:block;color:#fff;font-size:14px}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.st .l{display:flex;align-items:center;gap:6px;color:var(--t-ink2);font-size:11.5px}
+.ic{width:24px;height:24px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+.st .v{font-size:20px;font-weight:700;margin-top:6px;font-variant-numeric:tabular-nums}
+.st .h{font-size:10.5px;color:var(--t-ink3)}
+.sec{font-weight:600;font-size:14px;margin-top:4px}
+.pm{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--t-hairline);font-size:12px}
+.pm:last-of-type{border-bottom:0}
+.pm span:last-child{color:var(--t-ink3)}
+.note{font-size:10.5px;color:var(--t-ink2);padding-top:4px}
+.qa{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;text-align:center;font-size:10px}
+.qa i{display:flex;width:40px;height:40px;margin:0 auto 4px;border-radius:14px;align-items:center;justify-content:center;font-style:normal;font-weight:700}
+.alert{display:flex;gap:8px;align-items:center;font-size:11.5px;padding:6px 0}
+.tabs{display:flex;border-top:1px solid var(--t-stroke);background:var(--t-card);padding:6px 0 8px}
+.tabs div{flex:1;text-align:center;font-size:9.5px;color:var(--t-ink2);font-weight:600}
+.tabs div::before{content:"";display:block;width:16px;height:16px;border-radius:5px;margin:0 auto 3px;border:2px solid currentColor}
+.tabs .on{color:var(--t-brand)}
+.addbtn{background:var(--t-brand);color:#fff;border-radius:10px;padding:6px 10px;font-size:11.5px;font-weight:600}
+.hdrow{display:flex;justify-content:space-between;align-items:flex-end}
+.search{background:var(--t-card);border:1px solid var(--t-slate100);border-radius:12px;padding:9px 12px;color:var(--t-ink3);font-size:12px}
+.chips{display:flex;gap:5px}
+.chips span{border:1px solid var(--t-stroke);background:var(--t-card);border-radius:99px;padding:4px 9px;font-size:10.5px;font-weight:600;color:var(--t-ink2)}
+.chips .on{background:var(--t-brand);border-color:var(--t-brand);color:#fff}
+.pc{display:flex;flex-direction:column;gap:8px}
+.pt{display:flex;gap:10px;align-items:center}
+.ini{width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex:none}
+.pn{font-weight:600;font-size:13.5px}
+.pl{color:var(--t-ink2);font-size:11.5px}
+.bd{display:flex;flex-wrap:wrap;gap:4px}
+.bd span{border-radius:99px;padding:2px 7px;font-size:10px;font-weight:600}
+.occ{border-top:1px solid var(--t-stroke);padding-top:8px;font-size:10.5px;color:var(--t-ink2)}
+.occ .r{display:flex;justify-content:space-between;margin-bottom:5px}
+.occ .r b{color:var(--t-ink)}
+.pbar{height:6px;border-radius:3px;background:var(--t-slate100);overflow:hidden}
+.pbar b{display:block;height:100%;background:var(--t-secondary)}
+.empty{font-size:10.5px;color:var(--t-ink3)}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>PG ERP theme candidates</h1>
+    <p>The Owner Dashboard and Properties screens in each candidate theme, drawn with the exact token values from <code>src/theme/themes.ts</code>. Figures are the app's sample preview data (3 sample properties, 48 sample beds), not business metrics. Residents and rent show a dash because those modules are not live yet. Check the real screens on your phone before choosing.</p>
+  </header>
+  <div id="themes"></div>
+</div>
+
+<script>
+const T = {
+  plum: { name: 'Theme A · Midnight Plum + Burnt Orange', blurb: 'Dark plum for authority, burnt orange for highlights, on a soft blush grey. Cards get a fine border and a faint shadow.',
+    c: { brand:'#2D1B3D', secondary:'#7A4C8C', secondarySoft:'#F2EAF5', accent:'#D4692F', accentDark:'#A44A1C', accentSoft:'#FCEADF', ink:'#231A2B', ink2:'#6C6275', ink3:'#A69DAE', bg:'#F7F3F5', card:'#FFFFFF', stroke:'#E9E1E8', hairline:'#F0EAEF', slate50:'#F3EEF3', slate100:'#E6DEE7', onBrandMuted:'#C2AED3', onBrandSoft:'#E6DCEE', heroAvailable:'#8FD1A8', heroMaintenance:'#F2D27A', brandSoft:'#EFE8F3' },
+    cardBorder:'1px solid #EDE6EC', cardShadow:'0 3px 10px rgba(45,27,61,.05)',
+    acc:[['#EFE8F3','#2D1B3D'],['#FCEADF','#A44A1C'],['#F2EAF5','#7A4C8C']] },
+  espresso: { name: 'Theme B · Espresso + Moss + Mustard', blurb: 'Espresso brown and moss green with mustard accents, on warm parchment. Cards use a 1px border and no shadow, like paper.',
+    c: { brand:'#3A2A21', secondary:'#5A6E3A', secondarySoft:'#EAF0DF', accent:'#D6A229', accentDark:'#7A5B0A', accentSoft:'#FAF0D2', ink:'#2B221C', ink2:'#6B5F54', ink3:'#A79C90', bg:'#F5EFE6', card:'#FFFFFF', stroke:'#E5DACB', hairline:'#EDE5D9', slate50:'#F0E9DE', slate100:'#E3D8C8', onBrandMuted:'#CDB8A4', onBrandSoft:'#EDE2D6', heroAvailable:'#B5D193', heroMaintenance:'#F0A47E', brandSoft:'#EFE6DD' },
+    cardBorder:'1px solid #E8DECF', cardShadow:'none',
+    acc:[['#EFE6DD','#3A2A21'],['#EAF0DF','#4A5C2E'],['#FAF0D2','#7A5B0A']] },
+  teal: { name: 'Theme C · Deep Teal + Coral + Apricot', blurb: 'Deep teal as the anchor, coral for links and progress, apricot for highlights, on a cool mist. Cards float on a soft shadow with no border.',
+    c: { brand:'#0E4A52', secondary:'#B9473A', secondarySoft:'#FBE7E2', accent:'#F0B27A', accentDark:'#8C511F', accentSoft:'#FDF0E1', ink:'#15282B', ink2:'#5B6B6E', ink3:'#9AA7A9', bg:'#F2F5F3', card:'#FFFFFF', stroke:'#DCE5E3', hairline:'#E7EEEC', slate50:'#EAF0EE', slate100:'#DAE4E2', onBrandMuted:'#A8CFD3', onBrandSoft:'#D8ECEE', heroAvailable:'#9BE0B8', heroMaintenance:'#F7D58B', brandSoft:'#DFEDEE' },
+    cardBorder:'0', cardShadow:'0 3px 10px rgba(14,74,82,.07)',
+    acc:[['#DFEDEE','#0E4A52'],['#FBE7E2','#A13D31'],['#FDF0E1','#94571F']] },
+};
+const sem = { green:'#2F7D55', green50:'#E5F1EA', amber:'#A35E12', amber50:'#FBEEDB', violet:'#5B4B8A', violet50:'#ECE9F4', teal:'#2E6F73', teal50:'#E2EEEE' };
+const props = [
+  { n:'Sunrise Residency', ini:'SR', loc:'Vadodara, Gujarat', type:'Boys PG', code:'SRR-1', occ:16, beds:24 },
+  { n:'Lotus Ladies PG', ini:'LL', loc:'Pune, Maharashtra', type:'Girls PG', code:'LLP-2', occ:16, beds:24 },
+  { n:'Green Nest Co-living', ini:'GN', loc:'Bengaluru, Karnataka', type:'Co-living', code:'GNC-3', occ:0, beds:0 },
+];
+const ic = (bg, fg, t) => `<span class="ic" style="background:${bg};color:${fg}">${t}</span>`;
+
+function dashboard(t) {
+  const c = t.c;
+  return `<div class="phone"><div class="sb"><span>9:41</span><span>▂▄▆ ▮</span></div>
+  <div class="dev"><span>Dev preview · sample data</span><span style="color:${c.brand}">Dev tools</span></div>
+  <div class="hd"><div class="chip">▦ All Properties · 3 ▾</div><div class="ttl">Overview</div><div class="sub">All Properties</div></div>
+  <div class="body">
+    <div class="hero"><div class="ov">Occupancy</div><div class="big">67%</div><div class="cp">32 of 48 beds occupied</div>
+      <div class="bar"><b style="width:67%"></b></div>
+      <div class="hrow"><div><span class="dot" style="background:${c.heroAvailable}"></span>Available<strong>8</strong></div><div><span class="dot" style="background:${c.accent}"></span>Reserved<strong>4</strong></div><div><span class="dot" style="background:${c.heroMaintenance}"></span>Maintenance<strong>4</strong></div></div></div>
+    <div class="grid">
+      <div class="card st"><div class="l">${ic(c.secondarySoft,c.secondary,'⌂')}Properties</div><div class="v">3</div><div class="h">In your business</div></div>
+      <div class="card st"><div class="l">${ic(sem.teal50,sem.teal,'▭')}Rooms</div><div class="v">16</div><div class="h">In 2 buildings</div></div>
+      <div class="card st"><div class="l">${ic(sem.violet50,sem.violet,'▬')}Beds</div><div class="v">48</div><div class="h">32 occupied</div></div>
+      <div class="card st"><div class="l">${ic(sem.green50,sem.green,'✓')}Vacant beds</div><div class="v">8</div><div class="h">Ready to rent</div></div>
+    </div>
+    <div class="sec">Residents &amp; rent</div>
+    <div class="card" style="padding:4px 12px"><div class="pm"><span>Active residents</span><span>—</span></div><div class="pm"><span>Pending rent</span><span>—</span></div><div class="pm"><span>Collected this month</span><span>—</span></div><div class="note">Shown once resident management and rent collection are live.</div></div>
+    <div class="sec">Quick actions</div>
+    <div class="qa"><div><i style="background:${c.secondarySoft};color:${c.secondary}">+</i>Add property</div><div><i style="background:${sem.teal50};color:${sem.teal}">≡</i>Properties</div><div style="color:${c.ink3}"><i style="background:${c.slate50};color:${c.ink3}">◌</i>Add resident</div><div style="color:${c.ink3}"><i style="background:${c.slate50};color:${c.ink3}">₹</i>Record payment</div></div>
+    <div class="sec">Needs attention</div>
+    <div class="card" style="padding:4px 12px"><div class="alert">${ic(sem.amber50,sem.amber,'!')}<span>4 beds under maintenance</span></div><div class="alert">${ic(c.secondarySoft,c.secondary,'⌂')}<span>1 property has no beds set up</span></div></div>
+  </div>
+  <div class="tabs"><div class="on">Home</div><div>Properties</div><div>Residents</div><div>Finance</div><div>More</div></div></div>`;
+}
+
+function properties(t) {
+  const c = t.c;
+  const cards = props.map((p, i) => {
+    const rate = p.beds ? Math.round(p.occ / p.beds * 100) : null;
+    const [abg, afg] = t.acc[i];
+    return `<div class="card pc"><div class="pt"><div class="ini" style="background:${abg};color:${afg}">${p.ini}</div><div style="flex:1;min-width:0"><div class="pn">${p.n}</div><div class="pl">⌖ ${p.loc}</div></div><span style="color:${c.ink3}">›</span></div>
+      <div class="bd"><span style="background:${sem.green50};color:${sem.green}">● Active</span><span style="background:${c.secondarySoft};color:${c.secondary}">${p.type}</span><span style="background:${c.slate50};color:${c.ink2}">${p.code}</span><span style="background:${c.accentSoft};color:${c.accentDark}">Sample</span></div>
+      <div class="occ">${rate === null ? '<div class="empty">Rooms and beds not set up yet</div>' : `<div class="r"><span>${p.occ} of ${p.beds} beds occupied</span><b>${rate}%</b></div><div class="pbar"><b style="width:${rate}%"></b></div>`}</div></div>`;
+  }).join('');
+  return `<div class="phone"><div class="sb"><span>9:41</span><span>▂▄▆ ▮</span></div>
+  <div class="dev"><span>Dev preview · sample data</span><span style="color:${c.brand}">Dev tools</span></div>
+  <div class="hd hdrow"><div><div class="ttl">Properties</div><div class="sub">3 properties</div></div><span class="addbtn">+ Add</span></div>
+  <div class="body"><div class="chips"><span class="on">All 3</span><span>Boys PG 1</span><span>Co-living 1</span><span>Girls PG 1</span></div>${cards}</div>
+  <div class="tabs"><div>Home</div><div class="on">Properties</div><div>Residents</div><div>Finance</div><div>More</div></div></div>`;
+}
+
+const swatches = (c) => [['Primary', c.brand], ['Secondary', c.secondary], ['Accent', c.accent], ['Background', c.bg], ['Text', c.ink], ['Muted text', c.ink2]]
+  .map(([l, v]) => `<div><i style="background:${v}"></i>${l}<code>${v}</code></div>`).join('');
+
+document.getElementById('themes').innerHTML = Object.values(T).map((t) => {
+  const vars = Object.entries(t.c).map(([k, v]) => `--t-${k}:${v}`).join(';') + `;--t-cardBorder:${t.cardBorder};--t-cardShadow:${t.cardShadow}`;
+  return `<section class="theme" style="${vars}"><div class="meta"><h2>${t.name}</h2><p>${t.blurb}</p><div class="sw">${swatches(t.c)}</div></div>
+    <div class="phones"><div>${dashboard(t)}<div class="cap">Owner Dashboard</div></div><div>${properties(t)}<div class="cap">Properties</div></div></div></section>`;
+}).join('');
+</script>

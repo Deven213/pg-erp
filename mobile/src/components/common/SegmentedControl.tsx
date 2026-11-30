@@ -39,7 +39,7 @@ const styles = StyleSheet.create({
   segment: { flex: 1, alignItems: 'center', paddingVertical: spacing.sm, borderRadius: 9 },
   on: {
     backgroundColor: colors.card,
-    shadowColor: '#101828',
+    shadowColor: colors.ink,
     shadowOpacity: 0.1,
     shadowRadius: 2,
     shadowOffset: { width: 0, height: 1 },

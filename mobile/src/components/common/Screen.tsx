@@ -13,6 +13,8 @@ type ScreenProps = {
   footer?: ReactNode;
   /** Set false for screens that manage their own scrolling (e.g. FlatList). */
   scroll?: boolean;
+  /** Changing this value scrolls the content back to the top (e.g. the next step of a form). */
+  scrollKey?: string | number;
   refreshing?: boolean;
   onRefresh?: () => void;
   /** Bottom edge is handled by the tab bar on tab root screens. */
@@ -20,12 +22,13 @@ type ScreenProps = {
   testID?: string;
 };
 
-export function Screen({ header, children, footer, scroll = true, refreshing, onRefresh, edges = ['top'], testID }: ScreenProps) {
+export function Screen({ header, children, footer, scroll = true, scrollKey, refreshing, onRefresh, edges = ['top'], testID }: ScreenProps) {
   const body = scroll ? (
     <ScrollView
+      key={scrollKey}
       contentContainerStyle={styles.content}
       keyboardShouldPersistTaps="handled"
-      refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={colors.sage} /> : undefined}
+      refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={colors.secondary} /> : undefined}
     >
       {children}
     </ScrollView>

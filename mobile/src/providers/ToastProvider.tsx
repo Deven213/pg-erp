@@ -39,7 +39,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           accessibilityLiveRegion="polite"
           style={[styles.toast, { bottom: 96 + insets.bottom, backgroundColor: toast.kind === 'error' ? colors.red : colors.ink }]}
         >
-          <Icon size={18} color={toast.kind === 'error' ? colors.white : '#5FD38D'} />
+          <Icon size={18} color={toast.kind === 'error' ? colors.white : colors.successOnDark} />
           <AppText color={colors.white} style={{ flex: 1 }}>
             {toast.message}
           </AppText>

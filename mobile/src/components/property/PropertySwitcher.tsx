@@ -53,7 +53,7 @@ export function PropertySwitcher({ properties, scope, onChange, onAddProperty }:
         accessibilityRole="button"
         accessibilityLabel={`${t('common.switchProperty')}: ${label}`}
         onPress={() => setOpen(true)}
-        style={[styles.chip, current && { borderColor: colors.sage }]}
+        style={[styles.chip, current && { borderColor: colors.secondary }]}
         testID="property-switcher"
       >
         {current ? <View style={styles.dot} /> : <Layers size={14} color={colors.ink} />}
@@ -75,7 +75,7 @@ export function PropertySwitcher({ properties, scope, onChange, onAddProperty }:
                 iconTone="brand"
                 title={t('common.allProperties')}
                 subtitle={t('common.propertiesCount', { count: properties.length })}
-                right={scope === 'all' ? <Check size={18} color={colors.sage} /> : undefined}
+                right={scope === 'all' ? <Check size={18} color={colors.secondary} /> : undefined}
                 showChevron={false}
                 last={visible.length === 0}
                 onPress={() => choose('all')}
@@ -90,7 +90,7 @@ export function PropertySwitcher({ properties, scope, onChange, onAddProperty }:
                 title={p.name}
                 subtitle={p.subtitle}
                 last={i === visible.length - 1}
-                right={scope === p.id ? <Check size={18} color={colors.sage} /> : undefined}
+                right={scope === p.id ? <Check size={18} color={colors.secondary} /> : undefined}
                 showChevron={false}
                 onPress={() => choose(p.id)}
                 testID={`switcher-option-${p.id}`}
@@ -134,6 +134,6 @@ const styles = StyleSheet.create({
     maxWidth: 260,
   },
   label: { flexShrink: 1 },
-  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.sage },
+  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.secondary },
   sheet: { gap: spacing.md },
 });

@@ -42,6 +42,6 @@ const styles = StyleSheet.create({
   elevated: { backgroundColor: colors.card, ...elevation.card },
   flat: { backgroundColor: colors.slate50 },
   padded: { padding: spacing.lg },
-  selected: { borderColor: colors.sage, borderWidth: 1.5 },
+  selected: { borderColor: colors.secondary, borderWidth: 1.5 },
   pressed: { opacity: 0.92, transform: [{ scale: 0.995 }] },
 });

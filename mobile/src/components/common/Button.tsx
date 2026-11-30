@@ -24,8 +24,8 @@ export type ButtonProps = {
 const palette: Record<ButtonVariant, { bg: string; fg: string; border: string }> = {
   primary: { bg: colors.brand, fg: colors.white, border: colors.brand },
   secondary: { bg: colors.card, fg: colors.ink, border: colors.slate100 },
-  soft: { bg: colors.sageSoft, fg: colors.brand, border: colors.sageSoft },
-  ghost: { bg: 'transparent', fg: colors.sage, border: 'transparent' },
+  soft: { bg: colors.secondarySoft, fg: colors.brand, border: colors.secondarySoft },
+  ghost: { bg: 'transparent', fg: colors.secondary, border: 'transparent' },
   danger: { bg: colors.red, fg: colors.white, border: colors.red },
   dangerSoft: { bg: colors.red50, fg: colors.red, border: colors.red50 },
   success: { bg: colors.green, fg: colors.white, border: colors.green },

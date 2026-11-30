@@ -113,7 +113,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
   },
   multiline: { alignItems: 'flex-start', paddingVertical: spacing.sm },
-  focused: { borderColor: colors.sage, borderWidth: 1.5 },
+  focused: { borderColor: colors.secondary, borderWidth: 1.5 },
   error: { borderColor: colors.red, borderWidth: 1.5 },
   prefix: { paddingRight: spacing.sm, borderRightWidth: 1, borderRightColor: colors.stroke },
   input: { flex: 1, fontFamily: fontFamily.regular, fontSize: 15, color: colors.ink, paddingVertical: 12 },

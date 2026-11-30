@@ -16,7 +16,7 @@ export function SplashScreen() {
       <AppText variant="display" color={colors.white}>
         {t('common.appName')}
       </AppText>
-      <AppText color="#CFE0D6">{t('common.tagline')}</AppText>
+      <AppText color={colors.onBrandSoft}>{t('common.tagline')}</AppText>
       <View style={{ height: spacing.xxl }} />
       <ActivityIndicator color={colors.white} accessibilityLabel={t('auth.restoring')} />
     </View>

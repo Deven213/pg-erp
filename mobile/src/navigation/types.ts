@@ -23,7 +23,7 @@ export type OwnerStackParamList = {
   OwnerModule: { moduleKey: OwnerModuleKey };
   PropertyDetails: { propertyId: string };
   /** Without propertyId → Add property; with it → Edit property. */
-  PropertyForm: { propertyId?: string };
+  PropertyForm: { propertyId?: string; /** Open on this step (e.g. Manage photos). */ step?: 'photos' };
 };
 
 export type ResidentTabParamList = {

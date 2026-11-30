@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Image, ScrollView, StyleSheet, View } from 'react-native';
 import { useNavigation, useRoute, type NavigationProp, type RouteProp } from '@react-navigation/native';
 import { Ellipsis, Eye, Layers, MapPin, Pencil, Trash2 } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
@@ -24,11 +24,12 @@ import {
 } from '@/components';
 import { occupancyRate, type Stats } from '@/features/inventory/inventory';
 import { statusLabel, type Property } from '@/features/properties/propertyContract';
-import { useDeleteProperty, useInventoryQuery, usePropertyQuery } from '@/features/properties/queries';
+import { useDeleteProperty, useInventoryQuery, usePropertyQuery, usePropertySource } from '@/features/properties/queries';
 import type { OwnerStackParamList } from '@/navigation/types';
 import { useToast } from '@/providers/ToastProvider';
 import { usePropertyContext } from '@/store/propertyContext';
-import { bedStatusTone, colors, spacing, tones } from '@/theme';
+import { bedStatusTone, colors, radius, spacing, tones } from '@/theme';
+import { orderedForDisplay, photoSetFor, PHOTO_UPLOAD_AVAILABLE, useLocalPhotos } from '@/features/properties/photos';
 
 export function PropertyDetailsScreen() {
   const { t } = useTranslation();
@@ -73,6 +74,7 @@ export function PropertyDetailsScreen() {
             confirming={confirming}
             setConfirming={setConfirming}
             onEdit={() => navigation.navigate('PropertyForm', { propertyId })}
+            onManagePhotos={() => navigation.navigate('PropertyForm', { propertyId, step: 'photos' })}
             onDeleted={() => navigation.goBack()}
           />
         )}
@@ -90,16 +92,23 @@ type BodyProps = {
   confirming: boolean;
   setConfirming: (v: boolean) => void;
   onEdit: () => void;
+  onManagePhotos: () => void;
   onDeleted: () => void;
 };
 
-function DetailsBody({ property: p, stats, inventoryState, menu, onCloseMenu, confirming, setConfirming, onEdit, onDeleted }: BodyProps) {
+function DetailsBody({ property: p, stats, inventoryState, menu, onCloseMenu, confirming, setConfirming, onEdit, onManagePhotos, onDeleted }: BodyProps) {
   const { t } = useTranslation();
   const toast = useToast();
   const scope = usePropertyContext((s) => s.scope);
   const setScope = usePropertyContext((s) => s.setScope);
   const remove = useDeleteProperty();
   const status = statusLabel(p.status);
+  const isSample = usePropertySource() === 'preview';
+  const local = useLocalPhotos((st) => st.byProperty[p.id]);
+  const photoSet = photoSetFor(p.imageUrl, local);
+  const gallery = orderedForDisplay(photoSet);
+  const cover = gallery[0];
+  const hasDevicePhotos = photoSet.photos.some((ph) => ph.source === 'device');
   const isCurrent = scope === p.id;
   const rate = stats ? occupancyRate(stats) : null;
   const num = (n: number | undefined) => (inventoryState === 'ready' ? String(n ?? 0) : '—');
@@ -126,7 +135,8 @@ function DetailsBody({ property: p, stats, inventoryState, menu, onCloseMenu, co
 
   return (
     <View style={styles.body}>
-      <Card style={styles.hero}>
+      <Card style={[styles.hero, cover ? styles.heroWithCover : null]}>
+        {cover ? <Image source={{ uri: cover.uri }} style={styles.cover} accessibilityLabel={t('photos.cover')} accessibilityIgnoresInvertColors testID="details-cover" /> : null}
         <View style={styles.heroTop}>
           <InitialsTile name={p.name} id={p.id} size={56} />
           <View style={styles.flex}>
@@ -145,6 +155,7 @@ function DetailsBody({ property: p, stats, inventoryState, menu, onCloseMenu, co
           {status ? <Badge label={status} tone={p.status === 'active' ? 'success' : 'neutral'} dot /> : null}
           {p.type ? <Badge label={p.type} tone="info" /> : null}
           {isCurrent ? <Badge label={t('properties.current')} tone="brand" /> : null}
+          {isSample ? <Badge label={t('properties.sample')} tone="accent" /> : null}
         </View>
         <View style={styles.statsRow}>
           <MiniStat label={t('dashboard.buildings')} value={num(stats?.buildings)} />
@@ -156,7 +167,7 @@ function DetailsBody({ property: p, stats, inventoryState, menu, onCloseMenu, co
 
       {isCurrent ? (
         <View style={styles.notice}>
-          <Eye size={16} color={colors.sage} />
+          <Eye size={16} color={colors.secondary} />
           <AppText variant="bodySmall" color={colors.brand} style={styles.flex}>
             {t('properties.isCurrentHint')}
           </AppText>
@@ -186,6 +197,33 @@ function DetailsBody({ property: p, stats, inventoryState, menu, onCloseMenu, co
           </Card>
         </>
       ) : null}
+
+      <SectionHeader title={t('photos.section')} actionLabel={t('photos.manage')} onAction={onManagePhotos} testID="details-photos-header" />
+      <Card style={styles.photos} testID="details-photos">
+        {gallery.length > 0 ? (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.galleryRow}>
+            {gallery.map((ph, i) => (
+              <View key={ph.key}>
+                <Image source={{ uri: ph.uri }} style={styles.galleryThumb} accessibilityLabel={i === 0 ? t('photos.cover') : t('photos.photoN', { n: i + 1 })} accessibilityIgnoresInvertColors />
+                {i === 0 ? <View style={styles.coverTag}><AppText variant="caption" weight="semibold" color={colors.white}>{t('photos.cover')}</AppText></View> : null}
+              </View>
+            ))}
+          </ScrollView>
+        ) : (
+          <AppText variant="bodySmall" color={colors.ink2} testID="details-no-photos">
+            {t('photos.noneYet')}
+          </AppText>
+        )}
+        <View style={styles.photoMeta}>
+          <Badge label={photoSet.visibility === 'residents' ? t('photos.residents') : t('photos.private')} tone={photoSet.visibility === 'residents' ? 'info' : 'neutral'} />
+          {hasDevicePhotos && !PHOTO_UPLOAD_AVAILABLE ? <Badge label={t('photos.notUploaded')} tone="warning" /> : null}
+        </View>
+        {(hasDevicePhotos || photoSet.visibility === 'residents') && !PHOTO_UPLOAD_AVAILABLE ? (
+          <AppText variant="caption" color={colors.ink2}>
+            {t('photos.detailsPending')}
+          </AppText>
+        ) : null}
+      </Card>
 
       <SectionHeader title={t('properties.detailsSection')} />
       <Card style={styles.info}>
@@ -264,13 +302,20 @@ const styles = StyleSheet.create({
   body: { gap: spacing.lg },
   flex: { flex: 1, minWidth: 0 },
   hero: { gap: spacing.md },
+  heroWithCover: { paddingTop: 0, overflow: 'hidden' },
+  cover: { height: 168, marginHorizontal: -spacing.lg, marginBottom: spacing.xs, backgroundColor: colors.slate100 },
+  photos: { gap: spacing.md },
+  galleryRow: { gap: spacing.sm },
+  galleryThumb: { width: 112, height: 84, borderRadius: radius.input, backgroundColor: colors.slate100 },
+  coverTag: { position: 'absolute', left: 6, bottom: 6, backgroundColor: colors.brand, borderRadius: radius.pill, paddingHorizontal: 7, paddingVertical: 2 },
+  photoMeta: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   heroTop: { flexDirection: 'row', gap: spacing.md, alignItems: 'flex-start' },
   loc: { flexDirection: 'row', gap: 4, alignItems: 'flex-start', marginTop: 4 },
   badges: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   statsRow: { flexDirection: 'row', backgroundColor: colors.slate50, borderRadius: 12, paddingVertical: spacing.md },
   mini: { flex: 1, alignItems: 'center', gap: 2 },
   miniDivider: { borderRightWidth: StyleSheet.hairlineWidth, borderRightColor: colors.slate100 },
-  notice: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, backgroundColor: colors.sageSoft, borderRadius: 12, padding: spacing.md },
+  notice: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, backgroundColor: colors.secondarySoft, borderRadius: 12, padding: spacing.md },
   occCard: { gap: spacing.md },
   legend: { flexDirection: 'row', flexWrap: 'wrap', rowGap: spacing.sm, columnGap: spacing.lg },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },

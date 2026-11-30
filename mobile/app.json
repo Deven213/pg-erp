@@ -12,7 +12,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#173F35",
+        "backgroundColor": "#0E4A52",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -27,7 +27,14 @@
       "expo-secure-store",
       "expo-localization",
       "expo-font",
-      "@react-native-community/datetimepicker"
+      "@react-native-community/datetimepicker",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "PG ERP uses your photos so you can add pictures of your property.",
+          "cameraPermission": "PG ERP uses the camera so you can take pictures of your property."
+        }
+      ]
     ],
     "scheme": "pgerp"
   }

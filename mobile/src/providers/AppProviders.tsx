@@ -10,6 +10,7 @@ import { Inter_700Bold } from '@expo-google-fonts/inter/700Bold';
 import '@/i18n';
 import { installAuthBridge, onSignOut } from '@/auth/session';
 import { useUiPreview } from '@/dev/uiPreview';
+import { useLocalPhotos } from '@/features/properties/photos';
 import { previewPropertyStore } from '@/features/properties/previewPropertyStore';
 import { setPropertyScopePersistence, usePropertyContext } from '@/store/propertyContext';
 import { queryClient, wireQueryClientToDevice } from './queryClient';
@@ -19,6 +20,7 @@ installAuthBridge();
 wireQueryClientToDevice();
 // Nothing from one account may survive into the next login.
 onSignOut(() => {
+  useLocalPhotos.getState().clear();
   queryClient.clear();
   usePropertyContext.getState().reset();
   useUiPreview.getState().stop();
@@ -29,6 +31,7 @@ useUiPreview.subscribe((state, prev) => {
   setPropertyScopePersistence(state.role === null);
   usePropertyContext.getState().reset();
   previewPropertyStore.reset();
+  useLocalPhotos.getState().clear();
   queryClient.removeQueries({ queryKey: ['properties', 'preview'] });
 });
 

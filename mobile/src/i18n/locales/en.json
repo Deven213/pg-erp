@@ -13,7 +13,9 @@
     "switchProperty": "Switch property",
     "switchPropertyHint": "Everything in the app follows this choice.",
     "propertiesCount_one": "{{count}} property",
-    "propertiesCount_other": "{{count}} properties"
+    "propertiesCount_other": "{{count}} properties",
+    "selectHint": "Opens a list of options",
+    "edit": "Edit"
   },
   "validation": {
     "required": "This field is required",
@@ -21,7 +23,8 @@
     "email": "Enter a valid email address",
     "mobile": "Enter a valid 10-digit mobile number starting with 6, 7, 8 or 9",
     "pincode": "PIN code must be 6 digits",
-    "fixFields": "Please fix the highlighted fields"
+    "fixFields": "Please fix the highlighted fields",
+    "selectOption": "Please choose an option"
   },
   "errors": {
     "network": "No internet connection. Check mobile data or Wi-Fi and try again.",
@@ -188,14 +191,16 @@
       "city": "City",
       "state": "State",
       "pincode": "PIN code",
-      "description": "Description"
+      "description": "Description",
+      "typeOther": "Describe the property type"
     },
     "placeholders": {
       "name": "e.g. Sunrise Boys PG",
       "code": "e.g. SBP-01",
-      "type": "Choose below or type",
       "address": "Building, street, area",
-      "description": "Optional notes about this property"
+      "description": "Optional notes about this property",
+      "typeSelect": "Select property type",
+      "typeOther": "e.g. Working professionals hostel"
     },
     "hints": {
       "code": "A short code you use for this property. It must be unique in your business."
@@ -203,7 +208,16 @@
     "addShort": "Add",
     "benefitBeds": "Organise buildings, rooms and beds",
     "benefitOccupancy": "See occupancy and vacant beds at a glance",
-    "benefitResidents": "Residents and rent collection, coming soon"
+    "benefitResidents": "Residents and rent collection, coming soon",
+    "sample": "Sample",
+    "typeOther": "Other",
+    "typeSheetTitle": "Choose property type",
+    "typeHints": {
+      "boys": "For male residents",
+      "girls": "For female residents",
+      "coliving": "Shared living for any residents",
+      "other": "Enter your own property type"
+    }
   },
   "modules": {
     "apiAvailable": "API available",
@@ -214,5 +228,65 @@
     "placeholderPartial": "Some of the backend API for this module is ready. This screen will be built once the remaining endpoints are confirmed.",
     "placeholderMissing": "This module needs backend endpoints that don't exist yet. It will be built once they are available.",
     "backendStatus": "Backend status"
+  },
+  "photos": {
+    "section": "Photos (optional)",
+    "sectionHint": "Add photos of rooms, common areas and the building. You can save the property without photos.",
+    "gallery": "Choose photos",
+    "camera": "Take photo",
+    "empty": "No photos added. Photos are optional.",
+    "count": "{{count}} of {{max}} photos · first marked photo is the cover",
+    "limitReached": "You can add up to {{max}} photos. Extra photos were not added.",
+    "pickError": "Couldn’t open your photos. Please try again.",
+    "cameraDenied": "Camera access is off. Allow camera access for Expo Go in your phone’s settings, then try again.",
+    "cameraError": "Couldn’t open the camera. Please try again.",
+    "pendingBackend": "Photo upload isn’t available on the server yet. Photos you add stay on this phone only, are not saved to the server and won’t appear on other devices.",
+    "photoN": "Photo {{n}}",
+    "cover": "Cover photo",
+    "isCover": "Cover photo (selected)",
+    "makeCover": "Make cover photo",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "remove": "Remove photo",
+    "uploading": "Uploading… {{pct}}%",
+    "saved": "Saved on server",
+    "notUploaded": "Not uploaded · on this phone only",
+    "visibilityQuestion": "Show property photos to residents?",
+    "private": "Private (Owner only)",
+    "privateHint": "Only you can see these photos.",
+    "residents": "Visible to residents",
+    "residentsHint": "Residents of this property can see these photos once photo sharing is live.",
+    "visibilityPending": "This choice is saved on this phone only. Residents can’t see any photos until the server supports photo visibility.",
+    "manage": "Manage photos",
+    "noneYet": "No photos yet. Use Manage photos to add some.",
+    "detailsPending": "Photos marked “Not uploaded” and the visibility choice are kept on this phone only until photo upload is available on the server. Residents can’t see them."
+  },
+  "propertyForm": {
+    "stepOf": "Step {{n}} of {{total}}",
+    "goToStep": "Go to step {{n}}: {{name}}",
+    "steps": {
+      "basics": "Basic details",
+      "location": "Location",
+      "photos": "Photos",
+      "review": "Review"
+    },
+    "back": "Back",
+    "continue": "Continue",
+    "review": "Review details",
+    "create": "Create property",
+    "basicsHint": "How the property appears across the app.",
+    "locationHint": "Where the property is. Used on receipts and resident details.",
+    "descriptionOptional": "Description (optional)",
+    "addressHint": "House or building number, street, area and a nearby landmark.",
+    "cityPlaceholder": "e.g. Vadodara",
+    "statePlaceholder": "Select state",
+    "stateSheet": "Choose state",
+    "countryNote": "Properties are registered in India.",
+    "noPhotos": "No photos added. You can add them later.",
+    "capacityTitle": "Rooms & beds",
+    "capacityAfterCreate": "Buildings, rooms and beds are added after the property is created. Totals and vacant beds are calculated from them automatically.",
+    "capacityNone": "No rooms or beds set up yet. Totals and vacant beds are calculated from them once added.",
+    "occupied": "occupied",
+    "editSection": "Edit {{name}}"
   }
 }

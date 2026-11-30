@@ -33,8 +33,8 @@ export const layout = {
 
 /** Soft elevation used instead of heavy borders. */
 export const elevation: { card: ViewStyle; raised: ViewStyle } = {
-  /** Cards sit on the ivory background with no shadow; tone does the separating. */
-  card: {},
+  /** Cards float on a soft teal-tinted shadow, with no border. */
+  card: { shadowColor: '#0E4A52', shadowOpacity: 0.07, shadowRadius: 10, shadowOffset: { width: 0, height: 3 }, elevation: 2 },
   raised: {
     shadowColor: '#1B241E',
     shadowOpacity: 0.1,

@@ -15,8 +15,6 @@ import { useToast } from '@/providers/ToastProvider';
 import { colors, radius, spacing, tones, type Tone } from '@/theme';
 
 const fmt = (n: number) => n.toLocaleString('en-IN');
-/** Muted text on the forest-green hero card. */
-const HERO_MUTED = '#A9C4B6';
 
 /** Owner → Home. Every number comes from the API (or preview samples in development); unavailable data shows "—". */
 export function OwnerDashboardScreen() {
@@ -125,20 +123,20 @@ function OccupancyCard({ stats, loading, unavailable }: { stats: Stats | null; l
   }
   return (
     <View style={styles.hero} testID="occupancy-card">
-      <AppText variant="overline" color={HERO_MUTED}>
+      <AppText variant="overline" color={colors.onBrandMuted}>
         {t('dashboard.occupancy')}
       </AppText>
       <AppText variant="display" color={colors.white} numeric accessibilityLabel={`${t('dashboard.occupancy')} ${headline}`}>
         {headline}
       </AppText>
-      <AppText variant="bodySmall" color="#DCE7E0">
+      <AppText variant="bodySmall" color={colors.onBrandSoft}>
         {caption}
       </AppText>
       <ProgressBar value={rate ?? 0} color={colors.accent} style={styles.heroBar} />
       <View style={styles.heroRow}>
-        <HeroStat label={t('dashboard.available')} value={stats ? fmt(stats.available) : '—'} dot="#8FD1A8" />
+        <HeroStat label={t('dashboard.available')} value={stats ? fmt(stats.available) : '—'} dot={colors.heroAvailable} />
         <HeroStat label={t('dashboard.reserved')} value={stats ? fmt(stats.reserved) : '—'} dot={colors.accent} />
-        <HeroStat label={t('dashboard.maintenance')} value={stats ? fmt(stats.maintenance) : '—'} dot="#F2D27A" />
+        <HeroStat label={t('dashboard.maintenance')} value={stats ? fmt(stats.maintenance) : '—'} dot={colors.heroMaintenance} />
       </View>
     </View>
   );
@@ -162,7 +160,7 @@ function HeroStat({ label, value, dot }: { label: string; value: string; dot: st
     <View style={styles.heroStat}>
       <View style={styles.heroStatHead}>
         <View style={[styles.heroDot, { backgroundColor: dot }]} />
-        <AppText variant="caption" color={HERO_MUTED}>
+        <AppText variant="caption" color={colors.onBrandMuted}>
           {label}
         </AppText>
       </View>

@@ -26,6 +26,6 @@ export function UiPreviewEntry() {
 }
 
 const styles = StyleSheet.create({
-  box: { borderWidth: 1, borderStyle: 'dashed', borderColor: '#F2D9A6', backgroundColor: colors.amber50, borderRadius: radius.card, padding: spacing.md, gap: spacing.sm, marginTop: spacing.md },
+  box: { borderWidth: 1, borderStyle: 'dashed', borderColor: colors.accent, backgroundColor: colors.amber50, borderRadius: radius.card, padding: spacing.md, gap: spacing.sm, marginTop: spacing.md },
   row: { flexDirection: 'row', gap: spacing.sm },
 });

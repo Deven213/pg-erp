@@ -14,6 +14,8 @@ import { ToastProvider } from '@/providers/ToastProvider';
 import { OwnerDashboardScreen } from '@/screens/owner/OwnerDashboardScreen';
 import { OwnerTabRootScreen } from '@/screens/owner/OwnerTabRootScreen';
 import { usePropertyContext } from '@/store/propertyContext';
+import { useLocalPhotos } from '@/features/properties/photos';
+import * as ImagePicker from 'expo-image-picker';
 import { realResponses } from '@/test-utils/apiResponses';
 import { PropertyDetailsScreen } from '../PropertyDetailsScreen';
 import { PropertyFormScreen } from '../PropertyFormScreen';
@@ -140,7 +142,16 @@ beforeEach(() => {
   useSession.setState({ tenantId: TENANT });
   usePropertyContext.setState({ scope: 'all', hydrated: true });
 });
-afterEach(() => qc?.clear());
+afterEach(() => {
+  qc?.clear();
+  useLocalPhotos.getState().clear();
+});
+
+/** Opens the Property type dropdown and picks an option. */
+async function chooseType(label: string) {
+  await fireEvent.press(screen.getByTestId('field-typeChoice'));
+  await fireEvent.press(await screen.findByRole('radio', { name: label }));
+}
 
 describe('Property list', () => {
   it('shows loading, then every property with code, city and type', async () => {
@@ -247,41 +258,100 @@ describe('Property details', () => {
   });
 });
 
-describe('Add property form', () => {
+describe('Add property form (steps)', () => {
   async function openAdd() {
     await renderApp();
     await screen.findByText('Test Property 1');
     await fireEvent.press(screen.getByTestId('header-add-property'));
     await screen.findByTestId('property-form-screen');
   }
+  const next = () => fireEvent.press(screen.getByTestId('form-next'));
+  async function chooseState(name: string) {
+    await fireEvent.press(screen.getByTestId('field-state'));
+    await fireEvent.press(await screen.findByRole('radio', { name }));
+  }
+  async function fillBasics(name = 'New Test PG', code = 'NTP-1', type = 'Girls PG') {
+    await fireEvent.changeText(screen.getByTestId('field-name'), name);
+    await fireEvent.changeText(screen.getByTestId('field-code'), code);
+    await chooseType(type);
+  }
+  async function fillLocation() {
+    await fireEvent.changeText(screen.getByTestId('field-address'), '5 Test Road, Adajan');
+    await fireEvent.changeText(screen.getByTestId('field-city'), 'Surat');
+    await chooseState('Gujarat');
+    await fireEvent.changeText(screen.getByTestId('field-pincode'), '395001');
+  }
+  /** Fills steps 1–2, skips photos, lands on Review. */
+  async function toReview(basics?: () => Promise<void>) {
+    await (basics ? basics() : fillBasics());
+    await next();
+    await screen.findByText('Step 2 of 4');
+    await fillLocation();
+    await next();
+    await screen.findByText('Step 3 of 4');
+    await next();
+    await screen.findByTestId('form-review');
+  }
 
-  it('validates required fields and does not call the API', async () => {
+  it('starts on step 1 of 4 and only lets you continue once basic details are valid', async () => {
     await openAdd();
-    await fireEvent.press(screen.getByTestId('property-submit'));
-    expect((await screen.findAllByText('This field is required')).length).toBeGreaterThanOrEqual(6);
-    expect(screen.getByText('PIN code must be 6 digits')).toBeTruthy();
-    expect(screen.getByText('Please fix the highlighted fields')).toBeTruthy();
+    expect(screen.getByText('Step 1 of 4')).toBeTruthy();
+    expect(screen.getByTestId('form-step-3').props.accessibilityState).toMatchObject({ disabled: true });
+    await next();
+    expect((await screen.findAllByText('This field is required')).length).toBe(2);
+    expect(screen.getByText('Please choose an option')).toBeTruthy();
+    expect(screen.getByTestId('step-error')).toBeTruthy();
+    expect(screen.getByText('Step 1 of 4')).toBeTruthy();
+    expect(screen.queryByTestId('field-address')).toBeNull();
     expect(posted).toEqual([]);
   });
 
-  it('creates a property with the documented fields and returns to the refreshed list', async () => {
+  it('validates the location step, including the State dropdown and PIN code', async () => {
     await openAdd();
-    await fireEvent.changeText(screen.getByTestId('field-name'), ' New Test PG ');
-    await fireEvent.changeText(screen.getByTestId('field-code'), 'NTP-1');
-    await fireEvent.press(screen.getByRole('radio', { name: 'Girls PG' }));
-    await fireEvent.changeText(screen.getByTestId('field-address'), '5 Test Road');
-    await fireEvent.changeText(screen.getByTestId('field-city'), 'Surat');
-    await fireEvent.changeText(screen.getByTestId('field-pincode'), '395001');
-    await fireEvent.changeText(screen.getByTestId('field-state'), 'Gujarat');
-    await fireEvent.press(screen.getByTestId('property-submit'));
+    await fillBasics();
+    await next();
+    expect(await screen.findByText('Step 2 of 4')).toBeTruthy();
+    await fireEvent.changeText(screen.getByTestId('field-pincode'), '012345');
+    await next();
+    expect((await screen.findAllByText('This field is required')).length).toBe(2);
+    expect(screen.getByText('Please choose an option')).toBeTruthy();
+    expect(screen.getByText('PIN code must be 6 digits')).toBeTruthy();
+    expect(screen.getByText('Step 2 of 4')).toBeTruthy();
+  });
 
+  it('keeps entered data when moving back and forward', async () => {
+    await openAdd();
+    await fillBasics('Kept PG', 'KP-1', 'Boys PG');
+    await next();
+    await screen.findByText('Step 2 of 4');
+    await fireEvent.changeText(screen.getByTestId('field-city'), 'Pune');
+    await fireEvent.press(screen.getByTestId('form-back'));
+    expect(await screen.findByText('Step 1 of 4')).toBeTruthy();
+    expect(screen.getByTestId('field-name').props.value).toBe('Kept PG');
+    expect(screen.getByLabelText('Property type: Boys PG')).toBeTruthy();
+    await next();
+    expect((await screen.findByTestId('field-city')).props.value).toBe('Pune');
+    // The step bar can return to a visited step.
+    await fireEvent.press(screen.getByTestId('form-step-0'));
+    expect(await screen.findByText('Step 1 of 4')).toBeTruthy();
+  });
+
+  it('creates a property from the review step with only the documented fields', async () => {
+    await openAdd();
+    await toReview();
+    const review = screen.getByTestId('form-review');
+    for (const text of ['New Test PG', 'Girls PG', 'NTP-1', '5 Test Road, Adajan', 'Surat', 'Gujarat', '395001', 'Private (Owner only)']) {
+      expect(within(review).getByText(text)).toBeTruthy();
+    }
+    expect(within(review).getByText(/added after the property is created/)).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('property-submit'));
     await waitFor(() =>
       expect(posted).toEqual([
         {
           tenant_id: TENANT,
           property_name: 'New Test PG',
           property_code: 'NTP-1',
-          address: '5 Test Road',
+          address: '5 Test Road, Adajan',
           city: 'Surat',
           state: 'Gujarat',
           pincode: '395001',
@@ -295,12 +365,17 @@ describe('Add property form', () => {
     expect(await screen.findByText('New Test PG')).toBeTruthy();
   });
 
+  it('opens a section from the review step to edit it', async () => {
+    await openAdd();
+    await toReview();
+    await fireEvent.press(screen.getByTestId('review-location-edit'));
+    expect(await screen.findByText('Step 2 of 4')).toBeTruthy();
+    expect(screen.getByTestId('field-city').props.value).toBe('Surat');
+  });
+
   it('shows the server message when the API rejects the data', async () => {
     await openAdd();
-    const values: [string, string][] = [['name', 'X'], ['code', 'TP-1'], ['type', 'Boys PG'], ['address', 'a'], ['city', 'c'], ['pincode', '390001'], ['state', 's']];
-    for (const [f, v] of values) {
-      await fireEvent.changeText(screen.getByTestId(`field-${f}`), v);
-    }
+    await toReview();
     failNext = new ApiError('validation', { status: 422, serverMessage: realResponses.validation422.errorMessage });
     await fireEvent.press(screen.getByTestId('property-submit'));
     expect(await screen.findByText('Please check the request data and try again.')).toBeTruthy();
@@ -312,6 +387,7 @@ describe('Add property form', () => {
     db = [row(1, { tenant_id: null }), row(2, { tenant_id: null })];
     await openAdd();
     expect(await screen.findByTestId('no-tenant-banner')).toBeTruthy();
+    await toReview();
     expect(screen.getByTestId('property-submit').props.accessibilityState).toMatchObject({ disabled: true });
   });
 
@@ -319,6 +395,49 @@ describe('Add property form', () => {
     useSession.setState({ tenantId: null });
     await openAdd();
     expect(screen.queryByTestId('no-tenant-banner')).toBeNull();
+  });
+
+  it('requires and sends the Other property type text', async () => {
+    await openAdd();
+    await fireEvent.changeText(screen.getByTestId('field-name'), 'Hostel One');
+    await fireEvent.changeText(screen.getByTestId('field-code'), 'H-1');
+    expect(screen.queryByTestId('field-typeOther')).toBeNull();
+    await chooseType('Other');
+    expect(screen.getByLabelText('Property type: Other')).toBeTruthy();
+    await next();
+    expect(await screen.findByText('This field is required')).toBeTruthy();
+    expect(screen.getByText('Step 1 of 4')).toBeTruthy();
+    await toReview(async () => {
+      await fireEvent.changeText(screen.getByTestId('field-typeOther'), ' Students hostel ');
+    });
+    expect(within(screen.getByTestId('form-review')).getByText('Students hostel')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('property-submit'));
+    await waitFor(() => expect(posted).toEqual([expect.objectContaining({ property_type: 'Students hostel' })]));
+  });
+
+  it('creates a property with photos without sending them, and keeps them on this phone', async () => {
+    (ImagePicker.launchImageLibraryAsync as jest.Mock).mockResolvedValueOnce({ canceled: false, assets: [{ uri: 'file:///room.jpg', width: 4, height: 3 }] });
+    await openAdd();
+    await fillBasics('Photo PG', 'PH-1', 'Boys PG');
+    await next();
+    await screen.findByText('Step 2 of 4');
+    await fillLocation();
+    await next();
+    await fireEvent.press(await screen.findByTestId('photos-gallery'));
+    await waitFor(() => expect(screen.getByTestId('photo-row-0')).toBeTruthy());
+    await fireEvent.press(screen.getByTestId('visibility-residents'));
+    await next();
+    const review = await screen.findByTestId('form-review');
+    expect(within(review).getByText('Visible to residents')).toBeTruthy();
+    expect(within(review).getByText('Not uploaded · on this phone only')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('property-submit'));
+    await waitFor(() => expect(posted).toHaveLength(1));
+    expect(posted[0]).not.toHaveProperty('image_url');
+    expect(JSON.stringify(posted[0])).not.toContain('file:///');
+    await waitFor(() => expect(Object.values(useLocalPhotos.getState().byProperty)).toHaveLength(1));
+    const [id, rec] = Object.entries(useLocalPhotos.getState().byProperty)[0]!;
+    expect(db.find((r) => r.id === id)!.property_code).toBe('PH-1');
+    expect(rec).toMatchObject({ visibility: 'residents', photos: [expect.objectContaining({ uri: 'file:///room.jpg', source: 'device' })] });
   });
 
   it('asks before discarding typed changes', async () => {
@@ -335,15 +454,67 @@ describe('Add property form', () => {
   });
 });
 
-describe('Edit property form', () => {
-  it('prefills from the server and sends the full record with its id, status and image', async () => {
-    db = [row(1, { status: 'inactive', image_url: 'https://example.com/p1.jpg', description: 'Old notes' }), row(2)];
+describe('Edit property form (steps)', () => {
+  async function openEdit() {
     await renderApp();
     await fireEvent.press(await screen.findByTestId('property-row-p-1'));
     await fireEvent.press(await screen.findByRole('button', { name: 'Edit property' }));
-    expect((await screen.findByTestId('field-name')).props.value).toBe('Test Property 1');
+    await screen.findByTestId('field-name');
+  }
+  /** Editing allows jumping straight to Review from the step bar. */
+  const jumpToReview = async () => {
+    await fireEvent.press(screen.getByTestId('form-step-3'));
+    await screen.findByTestId('form-review');
+  };
+
+  it('keeps an older property type and state under their stored values', async () => {
+    db = [row(1, { property_type: 'Co-living', state: 'Old State Name' }), row(2)];
+    await openEdit();
+    expect(screen.getByTestId('field-typeOther').props.value).toBe('Co-living');
+    await fireEvent.changeText(screen.getByTestId('field-name'), 'Renamed');
+    await fireEvent.press(screen.getByTestId('form-step-1'));
+    expect(await screen.findByLabelText('State: Old State Name')).toBeTruthy();
+    await jumpToReview();
+    await fireEvent.press(screen.getByTestId('property-submit'));
+    await waitFor(() => expect(posted[0]).toMatchObject({ property_type: 'Co-living', state: 'Old State Name', property_name: 'Renamed' }));
+  });
+
+  it('stops at the first step with a problem when jumping ahead', async () => {
+    await openEdit();
+    await fireEvent.changeText(screen.getByTestId('field-name'), '');
+    await fireEvent.press(screen.getByTestId('form-step-3'));
+    expect(await screen.findByText('This field is required')).toBeTruthy();
+    expect(screen.getByText('Step 1 of 4')).toBeTruthy();
+  });
+
+  it('Manage photos opens the photos step; removing the server photo clears image_url only', async () => {
+    db = [row(1, { image_url: 'https://cdn.example.com/p1.jpg' }), row(2)];
+    await renderApp();
+    await fireEvent.press(await screen.findByTestId('property-row-p-1'));
+    expect(await screen.findByTestId('details-cover')).toBeTruthy();
+    expect(within(screen.getByTestId('details-photos')).getByText('Private (Owner only)')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Manage photos' }));
+    expect(await screen.findByText('Step 3 of 4')).toBeTruthy();
+    expect(screen.getByText('Saved on server')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('photo-remove-0'));
+    await fireEvent.press(screen.getByTestId('form-next'));
+    await fireEvent.press(await screen.findByTestId('property-submit'));
+    await waitFor(() => expect(posted[0]).toMatchObject({ id: 'p-1', image_url: null, property_name: 'Test Property 1' }));
+  });
+
+  it('prefills every supported field and sends the full record with its id, status and image', async () => {
+    db = [row(1, { status: 'inactive', image_url: 'https://example.com/p1.jpg', description: 'Old notes' }), row(2)];
+    await openEdit();
+    expect(screen.getByTestId('field-name').props.value).toBe('Test Property 1');
+    expect(screen.getByTestId('field-code').props.value).toBe('TP-1');
+    expect(screen.getByLabelText('Property type: Boys PG')).toBeTruthy();
     expect(screen.getByTestId('field-description').props.value).toBe('Old notes');
     await fireEvent.changeText(screen.getByTestId('field-name'), 'Renamed Property');
+    await jumpToReview();
+    // Rooms and beds are read-only, calculated from the structure records.
+    const capacity = screen.getByTestId('review-capacity');
+    expect(within(capacity).getByText('4')).toBeTruthy();
+    expect(within(capacity).getByText(/75% occupied/)).toBeTruthy();
     await fireEvent.press(screen.getByTestId('property-submit'));
     await waitFor(() =>
       expect(posted[0]).toEqual({
@@ -365,6 +536,7 @@ describe('Edit property form', () => {
     expect((await within(details).findAllByText('Renamed Property')).length).toBeGreaterThan(0);
   });
 });
+
 
 describe('Owner dashboard', () => {
   it('shows real totals and occupancy, and no made-up resident or rent numbers', async () => {

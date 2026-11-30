@@ -8,7 +8,7 @@ import { AppHeader, AppText, Badge, Button, Card, ChipGroup, EmptyState, Initial
 import { PropertiesEmptyState } from '@/features/properties/PropertiesEmptyState';
 import { occupancyRate, type Stats } from '@/features/inventory/inventory';
 import { statusLabel, type Property } from '@/features/properties/propertyContract';
-import { useInventoryQuery } from '@/features/properties/queries';
+import { useInventoryQuery, usePropertySource } from '@/features/properties/queries';
 import { usePropertyScope } from '@/features/properties/usePropertyScope';
 import type { OwnerStackParamList } from '@/navigation/types';
 import { colors, spacing } from '@/theme';
@@ -124,6 +124,7 @@ function PropertyList({ list, scope, stats, inventoryReady, search, onSearch, ty
 function PropertyCard({ property: p, current, stats, inventoryReady, onPress }: { property: Property; current: boolean; stats?: Stats; inventoryReady: boolean; onPress: () => void }) {
   const { t } = useTranslation();
   const status = statusLabel(p.status);
+  const isSample = usePropertySource() === 'preview';
   const rate = stats ? occupancyRate(stats) : null;
   const location = [p.city, p.state].filter(Boolean).join(', ');
 
@@ -152,6 +153,7 @@ function PropertyCard({ property: p, current, stats, inventoryReady, onPress }: 
         {p.type ? <Badge label={p.type} tone="info" /> : null}
         {p.code ? <Badge label={p.code} tone="neutral" /> : null}
         {current ? <Badge label={t('properties.current')} tone="brand" /> : null}
+        {isSample ? <Badge label={t('properties.sample')} tone="accent" /> : null}
       </View>
 
       {inventoryReady ? (

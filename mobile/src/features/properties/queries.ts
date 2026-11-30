@@ -4,6 +4,7 @@ import type { PropertyUpsert } from '@/api/types/models';
 import { useSession } from '@/auth/session';
 import { useUiPreview } from '@/dev/uiPreview';
 import { fetchInventory } from '@/features/inventory/inventory';
+import { useLocalPhotos, type PhotoSet } from './photos';
 import { usePropertyContext } from '@/store/propertyContext';
 import { propertyApi, type PropertySource } from './propertyApi';
 import type { Property } from './propertyContract';
@@ -57,6 +58,11 @@ export function useDeleteProperty() {
   return useMutation({
     mutationFn: (id: string) => propertyApi.remove(id, source),
     onSuccess: (_data, id) => {
+      useLocalPhotos.setState((st) => {
+        const rest = { ...st.byProperty };
+        delete rest[id];
+        return { byProperty: rest };
+      });
       // A deleted property can't stay selected anywhere in the app.
       if (usePropertyContext.getState().scope === id) usePropertyContext.getState().setScope('all');
       qc.removeQueries({ queryKey: propertyKeys.detail(source, id) });
@@ -64,6 +70,31 @@ export function useDeleteProperty() {
       return qc.invalidateQueries({ queryKey: propertyKeys.list(source) });
     },
   });
+}
+
+/**
+ * Keeps device photos and the visibility choice for a property on this phone (in memory) after a save.
+ * For a new property the id isn't known from the (unverified) save response, so it is looked up by the
+ * property code from a fresh list. Nothing here is sent to the server.
+ */
+export function useStoreLocalPhotos() {
+  const source = usePropertySource();
+  const qc = useQueryClient();
+  const save = useLocalPhotos((s) => s.save);
+  return async ({ existingId, code, set, hadServerPhoto }: { existingId?: string; code: string; set: PhotoSet; hadServerPhoto: boolean }): Promise<boolean> => {
+    let id = existingId;
+    if (!id) {
+      try {
+        const list = await qc.fetchQuery({ queryKey: propertyKeys.list(source), queryFn: () => propertyApi.list(source), staleTime: 0 });
+        id = list.find((p) => p.code === code)?.id;
+      } catch {
+        return false;
+      }
+    }
+    if (!id) return false;
+    save(id, set, hadServerPhoto);
+    return true;
+  };
 }
 
 /**

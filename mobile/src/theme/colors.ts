@@ -1,58 +1,109 @@
 /**
- * Brand palette: forest green (primary), sage (secondary), warm terracotta (accent) on warm ivory.
- * Use `brand` for primary actions and key surfaces, `sage` for links/active states/progress,
- * `accent` sparingly for highlights. Surfaces separate by tone, not by heavy borders or shadows.
+/**
+ * Colour tokens: Deep Teal (brand) + Coral (secondary) + Apricot (accent) on a cool mist background.
+ * Roles: `brand` = primary actions, active tab, hero card · `secondary` = links, icons, progress ·
+ * `accent` = sparing highlights · `onBrand*` = text and marks on brand-coloured surfaces.
  */
-export const colors = {
-  brand: '#173F35',
-  brand2: '#21564A',
-  brandSoft: '#E4ECE7',
-  sage: '#39745D',
-  sageSoft: '#E6EFE9',
-  accent: '#E5A36B',
-  accentDark: '#B06A2E',
-  accentSoft: '#FBEDE0',
-  ink: '#202923',
-  ink2: '#747D75',
-  ink3: '#A2A8A1',
-  background: '#F5F1E8',
+export type ColorTokens = {
+  brand: string;
+  brand2: string;
+  brandSoft: string;
+  secondary: string;
+  secondarySoft: string;
+  accent: string;
+  accentDark: string;
+  accentSoft: string;
+  ink: string;
+  ink2: string;
+  ink3: string;
+  background: string;
+  card: string;
+  stroke: string;
+  hairline: string;
+  slate50: string;
+  slate100: string;
+  green: string;
+  green50: string;
+  amber: string;
+  amber50: string;
+  red: string;
+  red50: string;
+  violet: string;
+  violet50: string;
+  teal: string;
+  teal50: string;
+  whatsapp: string;
+  disabled: string;
+  scrim: string;
+  white: string;
+  onBrandMuted: string;
+  onBrandSoft: string;
+  heroAvailable: string;
+  heroMaintenance: string;
+  successOnDark: string;
+};
+
+export type ColorName = keyof ColorTokens;
+
+/** PG ERP palette: Deep Teal + Coral + Apricot (chosen 27 Nov 2026). */
+export const colors: ColorTokens = {
+  brand: '#0E4A52',
+  brand2: '#17616B',
+  brandSoft: '#DFEDEE',
+  secondary: '#B9473A',
+  secondarySoft: '#FBE7E2',
+  accent: '#F0B27A',
+  accentDark: '#8C511F',
+  accentSoft: '#FDF0E1',
+  ink: '#15282B',
+  ink2: '#5B6B6E',
+  ink3: '#9AA7A9',
+  background: '#F2F5F3',
   card: '#FFFFFF',
-  stroke: '#E7E1D4',
-  hairline: '#EEE9DE',
-  slate50: '#F1EDE4',
-  slate100: '#E5DFD2',
+  stroke: '#DCE5E3',
+  hairline: '#E7EEEC',
+  slate50: '#EAF0EE',
+  slate100: '#DAE4E2',
   green: '#2F7D55',
   green50: '#E5F1EA',
-  amber: '#A8621F',
-  amber50: '#FBEEDD',
+  amber: '#A35E12',
+  amber50: '#FBEEDB',
   red: '#B4362B',
   red50: '#F9E6E3',
-  violet: '#5E5A8C',
-  violet50: '#ECEBF3',
+  violet: '#5B4B8A',
+  violet50: '#ECE9F4',
   teal: '#2E6F73',
   teal50: '#E2EEEE',
   whatsapp: '#1DA851',
-  disabled: '#C9CEC6',
-  scrim: 'rgba(20, 28, 23, 0.5)',
+  disabled: '#C4CFCD',
+  scrim: 'rgba(8, 30, 33, 0.5)',
   white: '#FFFFFF',
-} as const;
+  onBrandMuted: '#A8CFD3',
+  onBrandSoft: '#D8ECEE',
+  heroAvailable: '#9BE0B8',
+  heroMaintenance: '#F7D58B',
+  successOnDark: '#7FDDA8',
+};
 
-export type ColorName = keyof typeof colors;
+type ToneColors = { fg: string; bg: string };
+export type Tone = 'success' | 'warning' | 'danger' | 'info' | 'neutral' | 'brand' | 'accent' | 'violet' | 'teal';
+
+export function buildTones(c: ColorTokens): Record<Tone, ToneColors> {
+  return {
+    success: { fg: c.green, bg: c.green50 },
+    warning: { fg: c.amber, bg: c.amber50 },
+    danger: { fg: c.red, bg: c.red50 },
+    info: { fg: c.secondary, bg: c.secondarySoft },
+    neutral: { fg: c.ink2, bg: c.slate50 },
+    brand: { fg: c.white, bg: c.brand },
+    accent: { fg: c.accentDark, bg: c.accentSoft },
+    violet: { fg: c.violet, bg: c.violet50 },
+    teal: { fg: c.teal, bg: c.teal50 },
+  };
+}
 
 /** Semantic tones used by badges, banners, icon tiles and state views. */
-export const tones = {
-  success: { fg: colors.green, bg: colors.green50 },
-  warning: { fg: colors.amber, bg: colors.amber50 },
-  danger: { fg: colors.red, bg: colors.red50 },
-  info: { fg: colors.sage, bg: colors.sageSoft },
-  neutral: { fg: colors.ink2, bg: colors.slate50 },
-  brand: { fg: colors.white, bg: colors.brand },
-  accent: { fg: colors.accentDark, bg: colors.accentSoft },
-  violet: { fg: colors.violet, bg: colors.violet50 },
-  teal: { fg: colors.teal, bg: colors.teal50 },
-} as const;
-
-export type Tone = keyof typeof tones;
+export const tones: Record<Tone, ToneColors> = buildTones(colors);
 
 /** Bed status → tone. Values match BedUpsert.status. */
 export const bedStatusTone = {
@@ -63,16 +114,17 @@ export const bedStatusTone = {
   inactive: 'neutral',
 } as const satisfies Record<string, Tone>;
 
-/** Deterministic, earthy accent for an entity's initials tile (properties, people). */
-const accentPairs = [
-  { bg: '#E4ECE7', fg: '#173F35' },
-  { bg: '#FBEDE0', fg: '#9A5A24' },
-  { bg: '#E6EFE9', fg: '#39745D' },
-  { bg: '#ECEBF3', fg: '#4E4A7A' },
-  { bg: '#E2EEEE', fg: '#2E6F73' },
-  { bg: '#F3E7E1', fg: '#8C4A3A' },
-] as const;
+/** Accent pairs for initials tiles. */
+export const accentPairs: { bg: string; fg: string }[] = [
+      { bg: '#DFEDEE', fg: '#0E4A52' },
+      { bg: '#FBE7E2', fg: '#A13D31' },
+      { bg: '#FDF0E1', fg: '#94571F' },
+      { bg: '#E6ECF5', fg: '#3B5583' },
+      { bg: '#E7F1E7', fg: '#3D6B44' },
+      { bg: '#F1E8F1', fg: '#6E4A72' },
+];
 
+/** Deterministic accent for an entity's initials tile (properties, people). */
 export function accentFor(key: string): { bg: string; fg: string } {
   let h = 0;
   for (let i = 0; i < key.length; i += 1) h = (h * 31 + key.charCodeAt(i)) >>> 0;

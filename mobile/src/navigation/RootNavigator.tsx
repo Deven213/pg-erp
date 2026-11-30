@@ -14,7 +14,7 @@ import { ResidentNavigator } from './ResidentNavigator';
 
 const navTheme: Theme = {
   ...DefaultTheme,
-  colors: { ...DefaultTheme.colors, background: colors.background, card: colors.card, primary: colors.sage, text: colors.ink, border: colors.stroke },
+  colors: { ...DefaultTheme.colors, background: colors.background, card: colors.card, primary: colors.secondary, text: colors.ink, border: colors.stroke },
 };
 
 /**

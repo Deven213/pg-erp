@@ -40,7 +40,7 @@ export function PropertiesEmptyState({ onAdd }: { onAdd: () => void }) {
 function Benefit({ icon: Icon, text }: { icon: LucideIcon; text: string }) {
   return (
     <View style={styles.benefit}>
-      <Icon size={16} color={colors.sage} />
+      <Icon size={16} color={colors.secondary} />
       <AppText variant="bodySmall" color={colors.ink2} style={{ flex: 1 }}>
         {text}
       </AppText>

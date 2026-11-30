@@ -60,7 +60,7 @@ describe('preview source', () => {
     expect(await settle(propertyApi.list('preview'))).toEqual([]);
     previewPropertyStore.addSamples(2);
     const list = await settle(propertyApi.list('preview'));
-    expect(list.map((p) => p.name)).toEqual(['Sample Property 1 (preview)', 'Sample Property 2 (preview)']);
+    expect(list.map((p) => p.name)).toEqual(['Sunrise Residency', 'Lotus Ladies PG']);
     expect(list[0]!.tenantId).toBe(PREVIEW_TENANT_ID);
     expect(request).not.toHaveBeenCalled();
   });

@@ -62,7 +62,7 @@ export function Select<T extends string>({ label, required, placeholder, options
               title={o.label}
               subtitle={o.description}
               last={i === options.length - 1}
-              right={o.value === value ? <Check size={18} color={colors.sage} /> : undefined}
+              right={o.value === value ? <Check size={18} color={colors.secondary} /> : undefined}
               showChevron={false}
               onPress={() => {
                 onChange(o.value);

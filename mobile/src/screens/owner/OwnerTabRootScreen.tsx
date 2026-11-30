@@ -37,7 +37,7 @@ function ScopeNotice() {
   const Icon = selected ? MapPin : Layers;
   return (
     <Card style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }} testID="scope-notice">
-      <Icon size={16} color={colors.sage} />
+      <Icon size={16} color={colors.secondary} />
       <AppText variant="bodySmall" color={colors.ink2} style={{ flex: 1 }}>
         {t('properties.showing', { name: selected ? selected.name : t('common.allProperties') })}
       </AppText>

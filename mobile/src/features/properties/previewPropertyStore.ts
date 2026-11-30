@@ -15,6 +15,13 @@ export const PREVIEW_TENANT_ID = '00000000-0000-4000-8000-000000000000';
 
 type PreviewRecord = Required<Omit<PropertyUpsert, 'id'>> & { id: string };
 
+/** Realistic-looking but fictional sample properties. The UI labels every preview record "Sample". */
+const SAMPLE_PROPERTIES = [
+  { name: 'Sunrise Residency', code: 'SRR', type: 'Boys PG', address: '14 Shreeji Society, Alkapuri', city: 'Vadodara', state: 'Gujarat', pincode: '390007' },
+  { name: 'Lotus Ladies PG', code: 'LLP', type: 'Girls PG', address: '22 Lane 5, Koregaon Park', city: 'Pune', state: 'Maharashtra', pincode: '411001' },
+  { name: 'Green Nest Co-living', code: 'GNC', type: 'Co-living PG', address: '7th Cross, HSR Layout Sector 2', city: 'Bengaluru', state: 'Karnataka', pincode: '560102' },
+] as const;
+
 let records: PreviewRecord[] = [];
 let failNext = false;
 let counter = 0;
@@ -120,17 +127,19 @@ export const previewPropertyStore = {
       const id = nextId();
       // Every other sample gets rooms and beds, so both "set up" and "not set up yet" states are visible.
       if (k % 3 !== 0) addSampleStructure(id, k);
+      const s = SAMPLE_PROPERTIES[(k - 1) % SAMPLE_PROPERTIES.length]!;
+      const round = Math.floor((k - 1) / SAMPLE_PROPERTIES.length);
       records.push({
         id,
         tenant_id: PREVIEW_TENANT_ID,
-        property_name: `Sample Property ${k} (preview)`,
-        property_code: `SAMPLE-${k}`,
-        address: 'Sample address — preview data only',
-        city: 'Sample City',
-        state: 'Sample State',
-        pincode: '100001',
-        property_type: 'Sample',
-        description: 'Development preview record. Not real data and never sent to the server.',
+        property_name: round ? `${s.name} ${round + 1}` : s.name,
+        property_code: `${s.code}-${k}`,
+        address: s.address,
+        city: s.city,
+        state: s.state,
+        pincode: s.pincode,
+        property_type: s.type,
+        description: 'Sample preview data for development. Not a real property and never sent to the server.',
         image_url: null,
         status: 'active',
       });

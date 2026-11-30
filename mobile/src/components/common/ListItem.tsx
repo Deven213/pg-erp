@@ -31,7 +31,7 @@ export function ListItem({ title, subtitle, meta, icon: Icon, iconTone = 'neutra
         </View>
       ) : avatar ? (
         <View style={styles.avatar}>
-          <AppText variant="bodySmall" weight="bold" color={colors.sage}>
+          <AppText variant="bodySmall" weight="bold" color={colors.secondary}>
             {avatar}
           </AppText>
         </View>
@@ -74,7 +74,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.lg, paddingVertical: spacing.md, minHeight: 60 },
   divider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.stroke },
   tile: { width: 40, height: 40, borderRadius: radius.tile, alignItems: 'center', justifyContent: 'center' },
-  avatar: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.sageSoft },
+  avatar: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.secondarySoft },
   text: { flex: 1, minWidth: 0, gap: 2 },
   right: { alignItems: 'flex-end', gap: 3 },
 });
