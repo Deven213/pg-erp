@@ -19,7 +19,9 @@ REF = Path(__file__).resolve().parents[2] / "docs" / "openapi-v0.1.0.json"
 
 def call(base: str, method: str, path: str, body: dict | None = None, headers: dict | None = None):
     data = json.dumps(body).encode() if body is not None else None
-    req = urllib.request.Request(
+    if not base.startswith(("https://", "http://")):
+        raise ValueError("Only http(s) URLs can be verified.")
+    req = urllib.request.Request(  # noqa: S310 - scheme restricted to http(s) above
         base + path, data=data, method=method, headers={"Content-Type": "application/json", **(headers or {})}
     )
     try:
