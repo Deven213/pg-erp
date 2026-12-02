@@ -1,9 +1,11 @@
 # PG ERP Backend
 
+New developer: start with [../PG_ERP_DEVELOPER_HANDOVER.md](../PG_ERP_DEVELOPER_HANDOVER.md). On machines without the Windows restriction below, use `uv sync` and `uv run ...` instead of `scripts/run.ps1`.
+
 FastAPI + SQLAlchemy 2 + PostgreSQL (Supabase). Serves the PG ERP mobile app (`../mobile`) over `/api/v1`.
 
 **Status (1 Dec 2026):**
-- **Done:** modular foundation, auth, and all 40 v0.1.0 operations with business isolation (34 tests).
+- **Done:** modular foundation, auth, and all 40 v0.1.0 operations with business isolation (42 tests as of 3 Dec 2026).
 - **Connected to Supabase** (session pooler, read-only verified):
   - The models match the existing schema exactly: soft delete through `is_deleted`, sessions in `auth_sessions`, per-table timestamps (`docs/database/EXISTING_SCHEMA.md`).
   - Every model and scoped query was run read-only against the real database, and all of them passed (`scripts/run.ps1 verify-readonly`).
@@ -28,8 +30,8 @@ app/
      auth tenants users roles permissions user_roles role_permissions
      properties buildings floors rooms beds room_amenities health
   models.py               imports all models (Alembic + tests)
-migrations/               Alembic (no migrations yet. See migrations/versions/README.md)
-scripts/                  run.ps1 · compare_contract.py · inspect_db.py (read-only)
+migrations/               Alembic: 0001 baseline (stamp only), 0002 RLS lock-down. Current version: 0002
+scripts/                  run.ps1 · contract, read-only DB inspection, deployment verification and test-data scripts
 tests/                    pytest. Runs on in-memory SQLite, never on Supabase
 ```
 
@@ -97,7 +99,7 @@ Windows **Application Control** on the development PC blocks `.venv\Scripts\pyth
 
 ```powershell
 .\scripts\run.ps1 setup        # first time: Python 3.12 + dependencies
-.\scripts\run.ps1 test         # 27 tests, in-memory DB
+.\scripts\run.ps1 test         # 42 tests, in-memory DB
 .\scripts\run.ps1 lint
 .\scripts\run.ps1 contract     # v0.1.0 contract check
 .\scripts\run.ps1 inspect-db   # READ-ONLY Supabase inspection → docs/database/EXISTING_SCHEMA.md
