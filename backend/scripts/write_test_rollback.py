@@ -19,7 +19,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from fastapi.testclient import TestClient  # noqa: E402
-from sqlalchemy import select, text  # noqa: E402
+from sqlalchemy import event, select, text  # noqa: E402
 from sqlalchemy.orm import Session  # noqa: E402
 
 from app.core.database import get_db, get_engine  # noqa: E402
@@ -38,6 +38,19 @@ def counts(conn) -> dict[str, int]:
     }
 
 
+def checksums(conn) -> dict[str, str]:
+    """MD5 of every row (all columns) per table, ordered by id: detects ANY change to existing data."""
+    out = {}
+    for t in Base.metadata.sorted_tables:
+        sql = f"SELECT md5(coalesce(string_agg(x::text, '|' ORDER BY x.id), '')) FROM \"{t.name}\" x"  # noqa: S608
+        out[t.name] = conn.execute(text(sql)).scalar()
+    return out
+
+
+class RealCommitAttempted(RuntimeError):
+    pass
+
+
 def main() -> int:
     engine = get_engine()
     results: list[tuple[str, bool]] = []
@@ -47,8 +60,25 @@ def main() -> int:
         print(f"   {'PASS' if ok else 'FAIL'}  {label}")
 
     with engine.connect() as conn:
+        info = conn.execute(text("SELECT current_database(), current_setting('server_version')")).one()
+        host = str(engine.url.host or "")
+        print(
+            f"Target: database '{info[0]}', PostgreSQL {info[1]}, "
+            f"host is a Supabase pooler: {host.endswith('pooler.supabase.com')}"
+        )
         before = counts(conn)
-        conn.commit()
+        before_sums = checksums(conn)
+        conn.rollback()  # end the read-only snapshot transaction (nothing to commit)
+        print("Row counts BEFORE:", ", ".join(f"{k}={v}" for k, v in before.items()))
+
+        # Hard guarantee: any real COMMIT on this connection while the test runs aborts the script.
+        guard_active = True
+
+        def forbid_commit(_conn):
+            if guard_active:
+                raise RealCommitAttempted("A real COMMIT was attempted during the write test; aborting.")
+
+        event.listen(conn, "commit", forbid_commit)
         outer = conn.begin()  # everything below lives inside this transaction
         try:
             seed = Session(bind=conn, join_transaction_mode="create_savepoint")
@@ -167,21 +197,29 @@ def main() -> int:
                 check("DELETE property (soft)", c.delete(f"/api/v1/properties/{pid}", headers=ha).status_code == 200)
                 check("deleted property hidden", c.get(f"/api/v1/properties?id={pid}", headers=ha).status_code == 404)
                 check("no token → 401", c.get("/api/v1/properties").status_code == 401)
+        except Exception as exc:  # a crash is reported, and the rollback below still runs
+            results.append((f"test crashed: {type(exc).__name__}: {str(exc)[:150]}", False))
+            print(f"   ERROR  {type(exc).__name__}: {str(exc)[:150]}")
         finally:
             outer.rollback()
+            guard_active = False
             print("   Outer transaction ROLLED BACK.")
         after = counts(conn)
-        conn.commit()
+        after_sums = checksums(conn)
+        conn.rollback()
 
     unchanged = before == after
+    content_same = before_sums == after_sums
+    print("Row counts AFTER: ", ", ".join(f"{k}={v}" for k, v in after.items()))
     print(f"Row counts identical to the start (nothing persisted): {unchanged}")
-    if not unchanged:
-        for t in before:
-            if before[t] != after.get(t):
-                print(f"   {t}: before {before[t]} after {after.get(t)}")
+    print(f"Every existing row byte-identical to the start (checksums): {content_same}")
+    for t in before:
+        if before[t] != after.get(t) or before_sums[t] != after_sums.get(t):
+            print(f"   CHANGED: {t}")
     failed = [label for label, ok in results if not ok]
-    print("RESULT:", "all checks passed" if not failed and unchanged else f"{len(failed)} failed: {failed}")
-    return 0 if not failed and unchanged else 1
+    ok = not failed and unchanged and content_same
+    print("RESULT:", "all checks passed" if ok else f"{len(failed)} check(s) failed: {failed}")
+    return 0 if ok else 1
 
 
 if __name__ == "__main__":
