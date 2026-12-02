@@ -65,7 +65,7 @@
     "logoutMessage": "You'll need to enter your email and password to log in again.",
     "loggedOut": "Logged out",
     "unsupportedRoleTitle": "This account can't use the app yet",
-    "unsupportedRoleMessage": "We couldn't match your account to an Owner or Resident role. Please contact support with your registered email."
+    "unsupportedRoleMessage": "This app is for owners, managers and residents. Your account role is not available in the app yet. Please contact your PG owner or support."
   },
   "nav": {
     "home": "Home",
@@ -288,5 +288,13 @@
     "capacityNone": "No rooms or beds set up yet. Totals and vacant beds are calculated from them once added.",
     "occupied": "occupied",
     "editSection": "Edit {{name}}"
+  },
+  "roles": {
+    "owner": "Owner",
+    "manager": "Manager",
+    "resident": "Resident",
+    "unknown": "Unknown role",
+    "signedInAs": "Signed in as {{role}}",
+    "cannotAddProperty": "Only the owner or a manager can add properties."
   }
 }

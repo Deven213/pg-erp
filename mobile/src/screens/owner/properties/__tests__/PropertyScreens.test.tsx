@@ -139,7 +139,7 @@ beforeEach(() => {
   failNext = null;
   nextId = 100;
   backend();
-  useSession.setState({ tenantId: TENANT });
+  useSession.setState({ status: 'signedIn', role: 'owner', tenantId: TENANT });
   usePropertyContext.setState({ scope: 'all', hydrated: true });
 });
 afterEach(() => {
@@ -537,6 +537,62 @@ describe('Edit property form (steps)', () => {
   });
 });
 
+
+describe('Role-based property actions', () => {
+  it('a manager gets the same property actions as the owner (backend allows both)', async () => {
+    useSession.setState({ status: 'signedIn', role: 'manager' });
+    await renderApp();
+    expect(await screen.findByTestId('header-add-property')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('property-row-p-1'));
+    expect(await screen.findByTestId('delete-property')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Edit property' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Manage photos' })).toBeTruthy();
+  });
+
+  it('a role without access sees no add, edit, delete or photo actions', async () => {
+    // Can't happen through routing (residents get their own app); proves the screens fail closed anyway.
+    useSession.setState({ status: 'signedIn', role: 'resident' });
+    await renderApp();
+    expect(await screen.findByText('Test Property 1')).toBeTruthy();
+    expect(screen.queryByTestId('header-add-property')).toBeNull();
+    await fireEvent.press(screen.getByTestId('property-row-p-1'));
+    await screen.findByTestId('property-details-screen');
+    expect(screen.queryByTestId('delete-property')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Edit property' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Manage photos' })).toBeNull();
+    await fireEvent.press(screen.getByTestId('details-menu'));
+    expect(screen.queryByTestId('menu-edit')).toBeNull();
+    expect(screen.queryByTestId('menu-delete')).toBeNull();
+  });
+
+  it('the empty state explains instead of offering Add when the role cannot add', async () => {
+    useSession.setState({ status: 'signedIn', role: 'resident' });
+    db = [];
+    await renderApp();
+    expect(await screen.findByTestId('add-not-allowed')).toBeTruthy();
+    expect(screen.queryByTestId('add-first-property')).toBeNull();
+  });
+
+  it('the property form refuses to open for a role without access', async () => {
+    useSession.setState({ status: 'signedIn', role: 'resident' });
+    await render(
+      <SafeAreaProvider initialMetrics={metrics}>
+        <QueryClientProvider client={new QueryClient()}>
+          <ToastProvider>
+            <NavigationContainer>
+              <Stack.Navigator screenOptions={{ headerShown: false }}>
+                <Stack.Screen name="PropertyForm" component={PropertyFormScreen} />
+              </Stack.Navigator>
+            </NavigationContainer>
+          </ToastProvider>
+        </QueryClientProvider>
+      </SafeAreaProvider>,
+    );
+    expect(await screen.findByText("You don't have access")).toBeTruthy();
+    expect(screen.queryByTestId('field-name')).toBeNull();
+    expect(posted).toEqual([]);
+  });
+});
 
 describe('Owner dashboard', () => {
   it('shows real totals and occupancy, and no made-up resident or rent numbers', async () => {

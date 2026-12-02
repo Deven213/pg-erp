@@ -32,11 +32,10 @@ describe('new backend ↔ mobile contract', () => {
     }
   });
 
-  it('documents a real gap: roles the app does not map yet', () => {
-    // The database's real roles include manager and super_admin; the app only maps owner/resident today.
+  it('maps the real manager role, and keeps super_admin unsupported', () => {
     const manager = s.loginManager!.data;
     const admin = s.loginSuperAdmin!.data;
-    expect(resolveRole(manager, manager.access_token)).toBe('unknown');
+    expect(resolveRole(manager, manager.access_token)).toBe('manager');
     expect(resolveRole(admin, admin.access_token)).toBe('unknown');
   });
 

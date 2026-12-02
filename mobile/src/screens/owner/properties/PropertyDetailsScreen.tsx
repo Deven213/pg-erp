@@ -28,6 +28,7 @@ import { useDeleteProperty, useInventoryQuery, usePropertyQuery, usePropertySour
 import type { OwnerStackParamList } from '@/navigation/types';
 import { useToast } from '@/providers/ToastProvider';
 import { usePropertyContext } from '@/store/propertyContext';
+import { useCan } from '@/auth/capabilities';
 import { bedStatusTone, colors, radius, spacing, tones } from '@/theme';
 import { orderedForDisplay, photoSetFor, PHOTO_UPLOAD_AVAILABLE, useLocalPhotos } from '@/features/properties/photos';
 
@@ -110,6 +111,7 @@ function DetailsBody({ property: p, stats, inventoryState, menu, onCloseMenu, co
   const cover = gallery[0];
   const hasDevicePhotos = photoSet.photos.some((ph) => ph.source === 'device');
   const isCurrent = scope === p.id;
+  const canManage = useCan('properties.manage');
   const rate = stats ? occupancyRate(stats) : null;
   const num = (n: number | undefined) => (inventoryState === 'ready' ? String(n ?? 0) : '—');
 
@@ -198,7 +200,7 @@ function DetailsBody({ property: p, stats, inventoryState, menu, onCloseMenu, co
         </>
       ) : null}
 
-      <SectionHeader title={t('photos.section')} actionLabel={t('photos.manage')} onAction={onManagePhotos} testID="details-photos-header" />
+      <SectionHeader title={t('photos.section')} actionLabel={canManage ? t('photos.manage') : undefined} onAction={canManage ? onManagePhotos : undefined} testID="details-photos-header" />
       <Card style={styles.photos} testID="details-photos">
         {gallery.length > 0 ? (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.galleryRow}>
@@ -255,19 +257,23 @@ function DetailsBody({ property: p, stats, inventoryState, menu, onCloseMenu, co
         <Badge label={t('common.comingSoon')} tone="neutral" />
       </Card>
 
+      {canManage ? (
       <View style={styles.footerRow}>
         <Button label={t('properties.edit')} variant="secondary" icon={Pencil} onPress={onEdit} style={styles.flex} />
         <Button label={t('properties.delete')} variant="dangerSoft" icon={Trash2} onPress={() => setConfirming(true)} style={styles.flex} testID="delete-property" />
       </View>
+      ) : null}
 
       <ActionSheet
         visible={menu}
         onClose={onCloseMenu}
         title={p.name}
         items={[
-          { label: t('properties.edit'), icon: Pencil, onPress: onEdit, testID: 'menu-edit' },
+          ...(canManage ? [{ label: t('properties.edit'), icon: Pencil, onPress: onEdit, testID: 'menu-edit' }] : []),
           ...(isCurrent ? [] : [{ label: t('properties.makeCurrent'), icon: Eye, onPress: makeCurrent }]),
-          { label: t('properties.delete'), icon: Trash2, destructive: true, onPress: () => setConfirming(true), testID: 'menu-delete' },
+          ...(canManage
+            ? [{ label: t('properties.delete'), icon: Trash2, destructive: true, onPress: () => setConfirming(true), testID: 'menu-delete' }]
+            : []),
         ]}
       />
       <ConfirmDialog

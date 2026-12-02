@@ -3,6 +3,7 @@ import { useNavigation, type NavigationProp } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 
 import { AppHeader, AppText, Badge, ListGroup, ListItem, Screen } from '@/components';
+import { useEffectiveRole } from '@/auth/capabilities';
 import { ownerModules } from '@/constants/modules';
 import type { OwnerModuleKey, OwnerStackParamList } from '@/navigation/types';
 import { LogoutAction } from '@/screens/shared/LogoutAction';
@@ -17,9 +18,10 @@ const MORE_SECTIONS: { title: string; keys: OwnerModuleKey[] }[] = [
 
 export function OwnerMoreScreen() {
   const { t } = useTranslation();
+  const role = useEffectiveRole();
   const navigation = useNavigation<NavigationProp<OwnerStackParamList>>();
   return (
-    <Screen header={<AppHeader large title={t('nav.more')} />}>
+    <Screen header={<AppHeader large title={t('nav.more')} subtitle={t('roles.signedInAs', { role: t(`roles.${role}`) })} />}>
       {MORE_SECTIONS.map((section) => (
         <ListGroupSection key={section.title} title={section.title}>
           {section.keys.map((key, i) => {

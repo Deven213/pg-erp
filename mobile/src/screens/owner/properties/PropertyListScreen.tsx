@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 
 import { AppHeader, AppText, Badge, Button, Card, ChipGroup, EmptyState, InitialsTile, ProgressBar, QueryBoundary, Screen, SearchBar } from '@/components';
 import { PropertiesEmptyState } from '@/features/properties/PropertiesEmptyState';
+import { useCan } from '@/auth/capabilities';
 import { occupancyRate, type Stats } from '@/features/inventory/inventory';
 import { statusLabel, type Property } from '@/features/properties/propertyContract';
 import { useInventoryQuery, usePropertySource } from '@/features/properties/queries';
@@ -25,7 +26,8 @@ export function PropertyListScreen() {
   const inventory = useInventoryQuery();
   const [search, setSearch] = useState('');
   const [type, setType] = useState<string>(ALL);
-  const add = () => navigation.navigate('PropertyForm', {});
+  const canManage = useCan('properties.manage');
+  const add = canManage ? () => navigation.navigate('PropertyForm', {}) : undefined;
   const count = query.data?.length;
 
   return (
@@ -42,7 +44,7 @@ export function PropertyListScreen() {
           title={t('nav.properties')}
           subtitle={count ? t('common.propertiesCount', { count }) : undefined}
           right={
-            count ? <Button label={t('properties.addShort')} icon={Plus} size="sm" fullWidth={false} onPress={add} testID="header-add-property" accessibilityHint={t('properties.add')} /> : undefined
+            count && add ? <Button label={t('properties.addShort')} icon={Plus} size="sm" fullWidth={false} onPress={add} testID="header-add-property" accessibilityHint={t('properties.add')} /> : undefined
           }
         />
       }

@@ -11,7 +11,8 @@ import { colors, spacing } from '@/theme';
  * First-run state when the owner has no properties. Compact and top-aligned so the
  * primary action is visible immediately on small Android screens without scrolling.
  */
-export function PropertiesEmptyState({ onAdd }: { onAdd: () => void }) {
+/** Without `onAdd` (role can't create properties) the button is replaced by a short note. */
+export function PropertiesEmptyState({ onAdd }: { onAdd?: () => void }) {
   const { t } = useTranslation();
   return (
     <View style={styles.wrap} testID="properties-empty">
@@ -27,7 +28,13 @@ export function PropertiesEmptyState({ onAdd }: { onAdd: () => void }) {
       <AppText color={colors.ink2} align="center" style={styles.message}>
         {t('properties.emptyMessage')}
       </AppText>
-      <Button label={t('properties.addFirst')} icon={Plus} onPress={onAdd} style={styles.cta} testID="add-first-property" />
+      {onAdd ? (
+        <Button label={t('properties.addFirst')} icon={Plus} onPress={onAdd} style={styles.cta} testID="add-first-property" />
+      ) : (
+        <AppText variant="bodySmall" color={colors.ink2} align="center" testID="add-not-allowed">
+          {t('roles.cannotAddProperty')}
+        </AppText>
+      )}
       <View style={styles.benefits}>
         <Benefit icon={BedDouble} text={t('properties.benefitBeds')} />
         <Benefit icon={ChartPie} text={t('properties.benefitOccupancy')} />

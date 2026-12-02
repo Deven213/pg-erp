@@ -6,6 +6,7 @@ import type { LucideIcon } from 'lucide-react-native';
 
 import { AppHeader, AppText, Card, ErrorState, IconTile, ListGroup, ListItem, LoadingState, ProgressBar, Screen, SectionHeader, StatTile } from '@/components';
 import { PropertiesEmptyState } from '@/features/properties/PropertiesEmptyState';
+import { useCan } from '@/auth/capabilities';
 import { emptyStats, occupancyRate, type Stats } from '@/features/inventory/inventory';
 import { OwnerPropertySwitcher } from '@/features/properties/OwnerPropertySwitcher';
 import { useInventoryQuery } from '@/features/properties/queries';
@@ -22,7 +23,8 @@ export function OwnerDashboardScreen() {
   const navigation = useNavigation<NavigationProp<OwnerStackParamList & OwnerTabParamList>>();
   const { query, properties, selected } = usePropertyScope();
   const inventory = useInventoryQuery();
-  const addProperty = () => navigation.navigate('PropertyForm', {});
+  const canManage = useCan('properties.manage');
+  const addProperty = canManage ? () => navigation.navigate('PropertyForm', {}) : undefined;
 
   const refreshing = query.isRefetching || inventory.isRefetching;
   const onRefresh = () => {
@@ -68,7 +70,7 @@ export function OwnerDashboardScreen() {
 
         <SectionHeader title={t('dashboard.quickActions')} />
         <View style={styles.actions}>
-          <QuickAction icon={Plus} label={t('dashboard.qaAddProperty')} tone="info" onPress={addProperty} />
+          {addProperty ? <QuickAction icon={Plus} label={t('dashboard.qaAddProperty')} tone="info" onPress={addProperty} /> : null}
           <QuickAction icon={List} label={t('dashboard.qaProperties')} tone="teal" onPress={() => navigation.navigate('OwnerTabs', { screen: 'OwnerProperties' })} />
           <QuickAction icon={UserPlus} label={t('dashboard.qaAddResident')} tone="violet" soon />
           <QuickAction icon={Receipt} label={t('dashboard.qaRecordPayment')} tone="warning" soon />

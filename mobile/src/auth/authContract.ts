@@ -18,18 +18,25 @@
  */
 import { ApiError } from '@/api/errors';
 
-export type AppRole = 'owner' | 'resident' | 'unknown';
+export type AppRole = 'owner' | 'manager' | 'resident' | 'unknown';
 
 export type SessionTokens = { accessToken: string; refreshToken: string | null };
 
 /**
- * Backend role names → app experience. The spec has a Roles resource (`name`) but no fixed list.
- * TODO(verify): replace with the real role names from GET /api/v1/roles.
+ * Backend role names (roles table, verified Dec 2026: owner, manager, accountant, caretaker, super_admin;
+ * resident planned) → app role. Deliberately NOT mapped, so they get the "not supported" screen:
+ *   accountant, caretaker — no management access on the backend and no app experience yet;
+ *   super_admin — platform administration, needs its own app (not this one).
+ * `manager` stays a separate role: it uses the management screens but is never treated as the owner.
  */
 export const ROLE_NAME_MAP: Record<string, Exclude<AppRole, 'unknown'>> = {
   owner: 'owner',
+  manager: 'manager',
   resident: 'resident',
 };
+
+/** When a user holds several roles, the strongest supported one decides the app. */
+const ROLE_PRIORITY: readonly Exclude<AppRole, 'unknown'>[] = ['owner', 'manager', 'resident'];
 
 function asRecord(v: unknown): Record<string, unknown> | null {
   return typeof v === 'object' && v !== null && !Array.isArray(v) ? (v as Record<string, unknown>) : null;
@@ -82,11 +89,8 @@ export function resolveRole(data: unknown, accessToken: string): AppRole {
   const user = asRecord(d?.user);
   const claims = decodeJwtPayload(accessToken);
   const candidates = [d?.role, d?.roles, user?.role, user?.roles, claims?.role, claims?.roles].flatMap(roleNamesFrom);
-  for (const name of candidates) {
-    const mapped = ROLE_NAME_MAP[name.trim().toLowerCase()];
-    if (mapped) return mapped;
-  }
-  return 'unknown';
+  const found = new Set(candidates.map((name) => ROLE_NAME_MAP[name.trim().toLowerCase()]).filter(Boolean));
+  return ROLE_PRIORITY.find((role) => found.has(role)) ?? 'unknown';
 }
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

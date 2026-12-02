@@ -2,6 +2,7 @@ import { useEffect, type ReactNode } from 'react';
 import { DefaultTheme, NavigationContainer, type Theme } from '@react-navigation/native';
 import { StatusBar } from 'expo-status-bar';
 
+import { usesManagementApp } from '@/auth/capabilities';
 import { useSession } from '@/auth/session';
 import { isUiPreviewEnabled, useUiPreview } from '@/dev/uiPreview';
 import { RestoreFailedScreen } from '@/screens/auth/RestoreFailedScreen';
@@ -36,7 +37,8 @@ export function RootNavigator() {
   else if (status === 'signedOut' && isUiPreviewEnabled && previewRole === 'owner') tree = <OwnerNavigator />;
   else if (status === 'signedOut' && isUiPreviewEnabled && previewRole === 'resident') tree = <ResidentNavigator />;
   else if (status === 'signedOut') tree = <AuthNavigator />;
-  else if (role === 'owner') tree = <OwnerNavigator />;
+  // Owner and manager share the management screens; what each may do comes from auth/capabilities.ts.
+  else if (usesManagementApp(role)) tree = <OwnerNavigator />;
   else if (role === 'resident') tree = <ResidentNavigator />;
   else tree = <UnsupportedRoleScreen />;
 

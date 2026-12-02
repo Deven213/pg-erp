@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { ApiError } from '@/api/errors';
 import { AppHeader, AppText, Badge, Button, Card, ConfirmDialog, ErrorState, FormSection, InfoRow, LoadingState, Screen, TextField, type TextFieldProps } from '@/components';
 import { SelectField } from '@/components/common/SelectField';
+import { useCan } from '@/auth/capabilities';
 import { occupancyRate } from '@/features/inventory/inventory';
 import { FormSteps } from '@/features/properties/FormSteps';
 import { stateOptions } from '@/features/properties/indianStates';
@@ -37,6 +38,15 @@ export function PropertyFormScreen() {
   const { propertyId, step } = useRoute<RouteProp<OwnerStackParamList, 'PropertyForm'>>().params ?? {};
   const title = propertyId ? t('properties.editTitle') : t('properties.addTitle');
   const initialStep = step === 'photos' ? PHOTOS_STEP : 0;
+  const canManage = useCan('properties.manage');
+  // Defence in depth: the backend refuses writes for roles without access; the form isn't offered either.
+  if (!canManage) {
+    return (
+      <Screen edges={['top', 'bottom']} header={<AppHeader title={title} onBack={() => navigation.goBack()} backIcon="close" />}>
+        <ErrorState error={new ApiError('forbidden', { status: 403 })} />
+      </Screen>
+    );
+  }
   if (!propertyId) return <PropertyForm title={title} initialStep={initialStep} onDone={() => navigation.goBack()} />;
   return <EditLoader propertyId={propertyId} title={title} initialStep={initialStep} onDone={() => navigation.goBack()} />;
 }
