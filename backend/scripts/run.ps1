@@ -42,6 +42,8 @@ switch ($Command) {
   "inspect-db" { & $py scripts/inspect_db.py }
   "verify-readonly" { & $py scripts/verify_readonly.py }
   "check-exposure" { & $py scripts/check_api_exposure.py }
+  "export-samples" { & $py scripts/export_contract_samples.py }
+  "write-test" { & $py scripts/write_test_rollback.py }
   "serve"      { & $py -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000 }
   "alembic"    { & $py -m alembic @Rest }
   default      { Write-Host "Unknown command '$Command'. See the header of scripts/run.ps1."; exit 1 }

@@ -1,28 +1,41 @@
 # Existing database schema (read-only inspection)
 
-Generated: 2026-11-30 21:27 UTC by `scripts/inspect_db.py`; connection details omitted.
+Generated: 2026-12-02 22:01 UTC by `scripts/inspect_db.py`; connection details omitted.
 
 - Database name: `postgres` · PostgreSQL 17.12
 - SSL in use on this connection: **False** · session read-only: **on**
 - Schemas (non-system): public
 - Supabase Auth users (auth.users): 0
-- Tables found: **13**
+- Tables found: **14**
 
 | Schema | Table | Rows | RLS |
 |---|---|---|---|
-| public | auth_sessions | 2 | off |
-| public | beds | 0 | off |
-| public | buildings | 0 | off |
-| public | floors | 0 | off |
-| public | permissions | 0 | off |
-| public | properties | 0 | off |
-| public | role_permissions | 0 | off |
-| public | roles | 5 | off |
-| public | room_amenities | 0 | off |
-| public | rooms | 0 | off |
-| public | tenants | 1 | off |
-| public | user_roles | 1 | off |
-| public | users | 1 | off |
+| public | alembic_version | 1 | on |
+| public | auth_sessions | 2 | on |
+| public | beds | 0 | on |
+| public | buildings | 0 | on |
+| public | floors | 0 | on |
+| public | permissions | 0 | on |
+| public | properties | 0 | on |
+| public | role_permissions | 0 | on |
+| public | roles | 5 | on |
+| public | room_amenities | 0 | on |
+| public | rooms | 0 | on |
+| public | tenants | 1 | on |
+| public | user_roles | 1 | on |
+| public | users | 1 | on |
+
+## public.alembic_version
+
+| Column | Type | Null | Default |
+|---|---|---|---|
+| version_num | character varying(32) | NO |  |
+
+Constraints:
+- `alembic_version_pkc` (p): PRIMARY KEY (version_num)
+
+Indexes:
+- `alembic_version_pkc`: CREATE UNIQUE INDEX alembic_version_pkc ON public.alembic_version USING btree (version_num)
 
 ## public.auth_sessions
 
