@@ -403,7 +403,8 @@ Full table/column list and access rules: [docs/API_AND_DATABASE.md](docs/API_AND
 | 401 | `Token refresh failed.` | Unknown, expired or reused refresh token |
 | 403 | `Access denied.` | Role not allowed, or writing into another business |
 | 404 | `Not found.` | Missing, deleted, or another business's record |
-| 409 | `Conflict.` | e.g. errorMessage `Remove its buildings first.` (active children), or a duplicate code |
+| 409 | `Record still in use.` | Delete blocked by active children; errorMessage e.g. `Remove its buildings first.` |
+| 409 | `Conflict.` | Other conflicts, e.g. a duplicate code |
 | 422 | `Request validation failed.` | Invalid body or parameters |
 
 Messages are defined in `backend/app/core/exceptions.py`.
