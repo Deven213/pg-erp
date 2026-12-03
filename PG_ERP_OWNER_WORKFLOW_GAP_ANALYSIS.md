@@ -263,22 +263,41 @@ Supporting work: new services in `src/api/services/`, contract parsers like `pro
 
 ---
 
-## 9. Decisions needed before implementation
+## 9. Decision register
 
-| # | Decision | Recommendation |
+*Updated 4 Dec 2026. D12 is decided. D1–D11 are recommendations awaiting approval.*
+
+| # | Decision | Status | Recommendation / decision |
+|---|---|---|---|
+| D1 | Which rent bills: bed or room? | Awaiting approval | Bed rent bills; room rent is the default for new beds |
+| D2 | May capacity change after setup? | Awaiting approval | Only while the room has no active allocations, and never below the active bed count |
+| D3 | Due day per business, per property or per resident? Allowed range? | Awaiting approval | Per business, with an optional per-property override; days 1–28 |
+| D4 | Proration rounding | Awaiting approval | Days in the actual month, inclusive; round to the nearest rupee, half up |
+| D5 | When is the first invoice due? Does the check-in month's invoice also follow the due day? | Awaiting approval | Due on the check-in date; monthly invoices from the next month |
+| D6 | Can a Manager set the first-month method, due day, rent revisions and voids? | Awaiting approval | Manager may set the first-month method at check-in. Due day, rent revisions and voids are Owner-only |
+| D7 | Overpayments or advance payments | Awaiting approval | Refuse in release 1; add an advance/credit ledger later |
+| D8 | Deposit against unpaid rent at check-out | Awaiting approval | Allowed only as an explicit, recorded settlement step |
+| D9 | Parent filters on structure list endpoints (contract change) | Awaiting approval | Accept as contract v0.2 (additive, optional query parameters) |
+| D10 | KYC file storage | Awaiting approval | Supabase Storage private bucket in the **existing** project, accessed via the backend; masked numbers only |
+| D11 | Last-month proration on check-out, and notice period | Awaiting approval | Not in the approved rules; define before building check-out billing |
+| D12 | Database for development and new features | **Decided by the owner, 4 Dec 2026** | **Use the existing Supabase PostgreSQL database. No new Supabase project or database will be created.** All work follows the safeguards in 9.1 |
+
+### 9.1 D12 safeguards (owner requirements, binding for every migration)
+
+| # | Requirement | How it will be met |
 |---|---|---|
-| D1 | Which rent bills: bed or room? | Bed rent bills; room rent is the default for new beds |
-| D2 | May capacity change after setup? | Only while the room has no active allocations, and never below the active bed count |
-| D3 | Due day per business, per property or per resident? Allowed range? | Per business, with an optional per-property override; days 1–28 |
-| D4 | Proration rounding | Days in the actual month, inclusive; round to the nearest rupee, half up |
-| D5 | When is the first invoice due? Does the check-in month's invoice also follow the due day? | Due on the check-in date; monthly invoices from the next month |
-| D6 | Can a Manager set the first-month method, due day, rent revisions and voids? | Manager may set the first-month method at check-in. Due day, rent revisions and voids are Owner-only |
-| D7 | Overpayments or advance payments | Refuse in release 1; add an advance/credit ledger later |
-| D8 | Deposit against unpaid rent at check-out | Allowed only as an explicit, recorded settlement step |
-| D9 | Parent filters on structure list endpoints (contract change) | Accept as contract v0.2 (additive, optional query parameters) |
-| D10 | KYC file storage | Supabase Storage private bucket via the backend; masked numbers only |
-| D11 | Last-month proration on check-out, and notice period | Not in the approved rules; define before building check-out billing |
-| D12 | Development database | Create a separate Supabase project for development before writing migrations; today the only database is production |
+| 1 | No new Supabase project or database | All migrations target the existing database. Backend tests keep using the in-memory test database, which is not a Supabase database |
+| 2 | Preserve the database and all production records | Migrations are **additive only**: `CREATE TABLE`, new nullable columns or columns with defaults, new indexes and constraints on **new** tables. No `UPDATE`, `DELETE`, `DROP` or `TRUNCATE` of existing data |
+| 3 | Old Render backend keeps working | No renamed, removed or retyped columns; no new `NOT NULL` column without a default on an existing table; no new checks or triggers on existing tables. New rules (capacity, bed occupancy) are enforced in the new backend's code, not in the database, so the old backend's writes are not refused. `https://pg-erp.onrender.com/health` and a read-only smoke test of the old service are run after every migration |
+| 4 | Inspect before migrating | Read-only run of `inspect_db.py`, `inspect_details.py` and `check_api_exposure.py`: tables, columns, constraints, indexes, RLS policies, grants and default privileges. The report is saved without credentials and compared with the previous one |
+| 5 | Migration plan first | For each phase: a written plan listing every new table, column, relationship and index, plus the reviewed SQL (`alembic upgrade head --sql`), shown to the owner **before** anything runs |
+| 6 | No changes to existing data, tables, roles or permissions without explicit approval | Existing tables are only referenced (foreign keys from new tables). Adding the `resident` role row (needed later for the resident app) is listed separately and needs its own approval |
+| 7 | Recoverable backup, verified, before schema changes | `pg_dump` custom-format backup (schema + data of `public`) taken just before each migration and stored on `E:` **outside the repository** (it contains personal data and password hashes). Verified by `pg_restore --list` (archive readable, every table present) and per-table row counts compared with the live database. Supabase's own backup/restore options on the current plan are checked and noted. A full test restore would need a second database, which D12 excludes, so it will not be done unless you approve a temporary local one |
+| 8 | Backward-compatible migrations | Each migration has a tested `downgrade` that drops only the objects it created. New foreign keys from new tables to `beds`, `rooms` and `users` use `ON DELETE RESTRICT`. **Known risk:** if the old backend ever hard-deletes a bed, room or user that a new record references, that delete would now be refused. The old backend's delete behaviour cannot be read from this repository, so it is checked against the live old API before Phase C2 |
+| 9 | Labelled test records, cleaned up safely | Test data uses the existing `ZZ DEV TEST` businesses and `devtest.*@example.com` users only. Cleanup follows the existing plan-first, fingerprint-locked process (`dev_test_accounts.py plan` → your approval → `cleanup <fingerprint>`) |
+| 10 | Verify after every migration | `check_api_exposure.py` (RLS on and no `anon`/`authenticated` access for every table, including new ones), `verify_readonly.py`, backend tests, the 40-operation contract check, `verify_deployment.py` against `pg-erp-api-v2`, the old backend's health check, and a per-table row-count comparison showing existing data unchanged |
+
+**Approvals per migration:** (1) the migration plan and SQL, (2) taking the backup, (3) applying the migration, (4) any test-data cleanup. Each is a separate approval.
 
 ---
 
@@ -286,7 +305,7 @@ Supporting work: new services in `src/api/services/`, contract parsers like `pro
 
 ```mermaid
 flowchart LR
-  P0[P0 Decisions + dev database] --> A[A Structure hardening + structure screens]
+  P0[P0 Decisions + migration safeguards] --> A[A Structure hardening + structure screens]
   A --> B[B Residents + KYC]
   P0 --> S[C1 Billing settings]
   B --> C[C2 Allocation / check-in / check-out]
@@ -302,7 +321,7 @@ Each phase ships backend and tests, then mobile, and each migration is applied o
 
 | Phase | Scope | Depends on | Acceptance criteria |
 |---|---|---|---|
-| **P0** | Answer D1–D12; set up a development database | — | Decisions recorded in this document; dev DB connection works with the read-only checks |
+| **P0** | Approve D1–D11 (D12 decided: existing database); prepare the backup and verification procedure from 9.1 | — | Decisions recorded in this document; a backup has been taken and verified read-only once as a dry run, with no schema change |
 | **A. Structure** | Backend: capacity enforcement, bed-rent authority, delete guards ready for allocations, parent filters (if D9). Mobile: structure manager screens and bed board | P0 | A room with capacity 3 refuses a 4th bed (409). Capacity can't drop below the bed count. An Owner can create property → building → floor → room → beds from the phone. Cross-business ids return 404. Backend and mobile tests green; contract check passes or the v0.2 changes are documented |
 | **B. Residents + KYC** | `residents` and `resident_kyc_documents` tables (migration with RLS), endpoints, mobile Residents tab, register form, profile, KYC capture | A (navigation), D10 | Owner and Manager can register, edit and list residents; accountant gets 403; duplicate mobile number in the same business returns 409; KYC files are not publicly reachable; masked numbers only |
 | **C1. Billing settings** | `billing_settings`, endpoint, settings screen | P0 (D3, D6) | Due day is limited to the agreed range; only the allowed roles can change it |
