@@ -1,7 +1,9 @@
 """Compares this backend's OpenAPI with the v0.1.0 contract (docs/openapi-v0.1.0.json).
 
 Checks every documented operation exists with the same method, path, path/query parameters and request body
-fields (names + required). New additive endpoints are listed separately. Exit code 1 on any difference.
+fields (names + required). Contract v0.2 (decision D9) allows only additive changes on top of v0.1.0:
+new endpoints, and new OPTIONAL query parameters on existing operations. Both are listed separately.
+Any removed, renamed or newly required parameter, or any body change, is a difference. Exit code 1 on any difference.
 
     uv run python scripts/compare_contract.py
 """
@@ -35,6 +37,7 @@ def main() -> int:
     ref = json.loads(REF.read_text(encoding="utf-8"))
     new = app.openapi()
     problems: list[str] = []
+    optional: list[str] = []
     checked = 0
     for path, ops in ref["paths"].items():
         for method, op in ops.items():
@@ -43,10 +46,13 @@ def main() -> int:
             if mine is None:
                 problems.append(f"MISSING  {method.upper()} {path}")
                 continue
-            if params(op) != params(mine):
+            added = params(mine) - params(op)
+            if not params(op) <= params(mine) or any(loc != "query" or req for loc, _n, req in added):
                 problems.append(
                     f"PARAMS   {method.upper()} {path}: ref={sorted(params(op))} new={sorted(params(mine))}"
                 )
+            elif added:
+                optional.append(f"{method.upper()} {path}: " + ", ".join(sorted(n for _l, n, _r in added)))
             rb, nb = body_fields(ref, op), body_fields(new, mine)
             if rb != nb:
                 problems.append(f"BODY     {method.upper()} {path}: ref={rb} new={nb}")
@@ -66,6 +72,9 @@ def main() -> int:
     print(f"Contract differences: {len(problems)}")
     for line in problems:
         print("  " + line)
+    print(f"Additive optional query parameters (contract v0.2): {len(optional)}")
+    for line in optional:
+        print("  + " + line)
     print(f"Additive endpoints (not in v0.1.0): {len(extra)}")
     for line in extra:
         print("  + " + line)

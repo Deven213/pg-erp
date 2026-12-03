@@ -17,6 +17,8 @@ import {
   IconTile,
   InfoRow,
   InitialsTile,
+  ListGroup,
+  ListItem,
   ProgressBar,
   QueryBoundary,
   Screen,
@@ -76,6 +78,7 @@ export function PropertyDetailsScreen() {
             setConfirming={setConfirming}
             onEdit={() => navigation.navigate('PropertyForm', { propertyId })}
             onManagePhotos={() => navigation.navigate('PropertyForm', { propertyId, step: 'photos' })}
+            onManageStructure={() => navigation.navigate('StructureBuildings', { propertyId })}
             onDeleted={() => navigation.goBack()}
           />
         )}
@@ -88,6 +91,7 @@ type BodyProps = {
   property: Property;
   stats?: Stats;
   inventoryState: 'loading' | 'error' | 'ready';
+  onManageStructure: () => void;
   menu: boolean;
   onCloseMenu: () => void;
   confirming: boolean;
@@ -97,7 +101,7 @@ type BodyProps = {
   onDeleted: () => void;
 };
 
-function DetailsBody({ property: p, stats, inventoryState, menu, onCloseMenu, confirming, setConfirming, onEdit, onManagePhotos, onDeleted }: BodyProps) {
+function DetailsBody({ property: p, stats, inventoryState, menu, onCloseMenu, confirming, setConfirming, onEdit, onManagePhotos, onManageStructure, onDeleted }: BodyProps) {
   const { t } = useTranslation();
   const toast = useToast();
   const scope = usePropertyContext((s) => s.scope);
@@ -199,6 +203,20 @@ function DetailsBody({ property: p, stats, inventoryState, menu, onCloseMenu, co
           </Card>
         </>
       ) : null}
+
+      <SectionHeader title={t('structure.section')} actionLabel={t('structure.manage')} onAction={onManageStructure} testID="details-structure-header" />
+      <ListGroup>
+        <ListItem
+          icon={Layers}
+          iconTone="info"
+          title={t('structure.section')}
+          subtitle={inventoryState === 'ready' ? `${t('dashboard.buildings')} ${num(stats?.buildings)} · ${t('dashboard.rooms')} ${num(stats?.rooms)} · ${t('dashboard.beds')} ${num(stats?.beds)}` : t('structure.sectionHint')}
+          showChevron
+          last
+          onPress={onManageStructure}
+          testID="details-structure"
+        />
+      </ListGroup>
 
       <SectionHeader title={t('photos.section')} actionLabel={canManage ? t('photos.manage') : undefined} onAction={canManage ? onManagePhotos : undefined} testID="details-photos-header" />
       <Card style={styles.photos} testID="details-photos">

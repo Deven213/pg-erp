@@ -10,7 +10,7 @@ Verified against the code at commit `b2bd6e3` (3 Dec 2026). Overview and auth fl
 | Old backend (production) | https://pg-erp.onrender.com | Different codebase, not in this repository |
 | Local | http://127.0.0.1:8000 | `uv run uvicorn app.main:app --reload` |
 
-Frozen contract: [`openapi-v0.1.0.json`](openapi-v0.1.0.json) (40 operations). The new backend matches it exactly (`backend/scripts/compare_contract.py`: 0 differences) and adds 2 endpoints.
+Frozen contract: [`openapi-v0.1.0.json`](openapi-v0.1.0.json) (40 operations). The new backend matches it (`backend/scripts/compare_contract.py`: 0 differences) and adds 2 endpoints. **Contract v0.2** (decision D9, Phase A): [`openapi-v0.2.0.json`](openapi-v0.2.0.json) adds optional parent filters to 4 list operations; nothing else changes, so v0.1.0 clients keep working.
 
 ## Endpoints
 
@@ -48,18 +48,31 @@ All reads and writes are limited to the caller's business except for `super_admi
 | DELETE | `/api/v1/user-roles/{record_id}` | Manager roles | |
 | GET, POST | `/api/v1/properties` | Manager roles | |
 | DELETE | `/api/v1/properties/{record_id}` | Manager roles | 409 while it has active buildings |
-| GET, POST | `/api/v1/buildings` | Manager roles | Scoped through the property |
+| GET, POST | `/api/v1/buildings` | Manager roles | Scoped through the property. v0.2 filter: `property_id` |
 | DELETE | `/api/v1/buildings/{record_id}` | Manager roles | |
-| GET, POST | `/api/v1/floors` | Manager roles | |
+| GET, POST | `/api/v1/floors` | Manager roles | v0.2 filters: `building_id`, `property_id` |
 | DELETE | `/api/v1/floors/{record_id}` | Manager roles | |
-| GET, POST | `/api/v1/rooms` | Manager roles | |
+| GET, POST | `/api/v1/rooms` | Manager roles | v0.2 filters: `floor_id`, `building_id`, `property_id`. Capacity rules below |
 | DELETE | `/api/v1/rooms/{record_id}` | Manager roles | |
-| GET, POST | `/api/v1/beds` | Manager roles | |
-| DELETE | `/api/v1/beds/{record_id}` | Manager roles | |
+| GET, POST | `/api/v1/beds` | Manager roles | v0.2 filters: `room_id`, `floor_id`, `building_id`, `property_id`. Capacity rules below |
+| DELETE | `/api/v1/beds/{record_id}` | Manager roles | 409 while the bed is occupied |
 | GET, POST | `/api/v1/room-amenities` | Manager roles | |
 | DELETE | `/api/v1/room-amenities/{record_id}` | Manager roles | |
 
 **CRUD semantics** (`backend/app/common/crud.py`): `GET` lists (`?id=` returns one record); `POST` without `id` creates, with `id` updates only the fields sent; `DELETE` sets `is_deleted = true` (soft delete). Deleted rows and children of deleted parents are never returned. Unique codes are reusable after a delete (partial unique indexes on active rows).
+
+**Parent filters (v0.2):** optional UUID query parameters on the structure list endpoints, combinable (AND). A parent of another business returns an empty list; an invalid UUID returns 422. Without filters the lists behave exactly as in v0.1.0.
+
+**Room capacity and occupied beds (decisions D1, D2; `backend/app/modules/rooms/service.py`, `beds/service.py`).** Enforced in the new backend only, not in the database, so the old backend is unaffected:
+
+| Action | Rejected when | Status, `message` |
+|---|---|---|
+| Add a bed, or move a bed to another room | The room already has `capacity` non-deleted beds (room row locked during the check) | 409 `Room is full.` |
+| Change a room's `capacity` | Any bed in the room is `occupied` | 409 `Room is in use.` |
+| Change a room's `capacity` | New capacity is below the room's bed count | 409 `Capacity is too low.` |
+| Delete or move a bed | The bed is `occupied` | 409 `Bed is occupied.` |
+
+Rent is per bed (`beds.monthly_rent`); the room's `monthly_rent` is only the default the app fills in for new beds, and changing it never changes existing beds. Until resident allocations exist, bed status `occupied` stands for an active resident.
 
 **Envelope:** `{ "success", "message", "errorMessage", "data" }`. Error messages: [handover, section H](../PG_ERP_DEVELOPER_HANDOVER.md#h-api-documentation).
 

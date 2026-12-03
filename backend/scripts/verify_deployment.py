@@ -35,6 +35,11 @@ def params(op):
     return {(p["in"], p["name"], bool(p.get("required"))) for p in op.get("parameters", [])}
 
 
+def additive_params(ref: set, live: set) -> bool:
+    """Contract v0.2 (D9): every v0.1.0 parameter unchanged; extra parameters only as optional query parameters."""
+    return ref <= live and all(loc == "query" and not req for loc, _n, req in live - ref)
+
+
 def body_fields(spec, op):
     ref = op.get("requestBody", {}).get("content", {}).get("application/json", {}).get("schema", {}).get("$ref")
     if not ref:
@@ -100,10 +105,10 @@ def main(base: str) -> int:
             mine = live["paths"].get(path, {}).get(method)
             if mine is None:
                 diffs.append(f"missing {method.upper()} {path}")
-            elif params(op) != params(mine) or body_fields(ref, op) != body_fields(live, mine):
+            elif not additive_params(params(op), params(mine)) or body_fields(ref, op) != body_fields(live, mine):
                 diffs.append(f"differs {method.upper()} {path}")
     n = sum(len(o) for o in ref["paths"].values())
-    check(f"API contract: all {n} v0.1.0 operations identical", not diffs, "; ".join(diffs[:5]))
+    check(f"API contract: all {n} v0.1.0 operations compatible (v0.2 additive)", not diffs, "; ".join(diffs[:5]))
     text = json.dumps(live)
     leaks = [
         p

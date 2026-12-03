@@ -24,7 +24,11 @@
     "mobile": "Enter a valid 10-digit mobile number starting with 6, 7, 8 or 9",
     "pincode": "PIN code must be 6 digits",
     "fixFields": "Please fix the highlighted fields",
-    "selectOption": "Please choose an option"
+    "selectOption": "Please choose an option",
+    "wholeNumber": "Enter a whole number",
+    "tooLarge": "This number is too large",
+    "amount": "Enter an amount in rupees, e.g. 6500",
+    "capacity": "Enter 1 to 20 beds"
   },
   "errors": {
     "network": "No internet connection. Check mobile data or Wi-Fi and try again.",
@@ -296,5 +300,104 @@
     "unknown": "Unknown role",
     "signedInAs": "Signed in as {{role}}",
     "cannotAddProperty": "Only the owner or a manager can add properties."
+  },
+  "structure": {
+    "section": "Buildings, floors & rooms",
+    "manage": "Manage",
+    "sectionHint": "Add buildings, floors, rooms and beds, and set each bed's rent.",
+    "previewTitle": "Sign in to manage the structure",
+    "previewMessage": "Buildings, floors, rooms and beds are saved on the server, so they can't be managed in the UI preview.",
+    "more": "More actions",
+    "edit": "Edit",
+    "delete": "Delete",
+    "save": "Save",
+    "create": "Add",
+    "deleteTitle": "Delete {{name}}?",
+    "deleteMessage": "Anything inside it must be removed first.",
+    "created": "{{name}} added",
+    "updated": "{{name}} updated",
+    "deleted": "{{name}} deleted",
+    "loadError": "Couldn't load the property structure",
+    "notFound": "This item no longer exists. It may have been deleted.",
+    "summary": "{{occupied}} occupied · {{vacant}} vacant · {{total}} beds",
+    "buildings": {
+      "title": "Buildings",
+      "add": "Add building",
+      "empty": "No buildings yet",
+      "emptyMessage": "Add the first building of this property.",
+      "floors": "{{count}} of {{total}} floors"
+    },
+    "building": {
+      "addTitle": "Add building",
+      "editTitle": "Edit building",
+      "name": "Building name",
+      "namePlaceholder": "e.g. Block A",
+      "code": "Building code",
+      "codePlaceholder": "e.g. A",
+      "totalFloors": "Number of floors",
+      "totalFloorsHelp": "How many floors this building has. You add each floor next.",
+      "description": "Notes"
+    },
+    "floors": {
+      "title": "Floors",
+      "add": "Add floor",
+      "empty": "No floors yet",
+      "emptyMessage": "Add the floors of this building, starting with the ground floor.",
+      "rooms": "{{count}} of {{total}} rooms"
+    },
+    "floor": {
+      "addTitle": "Add floor",
+      "editTitle": "Edit floor",
+      "number": "Floor number",
+      "numberHelp": "0 = ground floor. Use negative numbers for basements.",
+      "name": "Floor name",
+      "totalRooms": "Number of rooms",
+      "totalRoomsHelp": "How many rooms this floor has. You add each room next."
+    },
+    "rooms": {
+      "title": "Rooms",
+      "add": "Add room",
+      "empty": "No rooms yet",
+      "emptyMessage": "Add the rooms on this floor and set how many people share each one.",
+      "beds": "{{count}} of {{capacity}} beds"
+    },
+    "room": {
+      "addTitle": "Add room",
+      "editTitle": "Edit room",
+      "number": "Room number",
+      "numberPlaceholder": "e.g. 101",
+      "type": "Room type",
+      "typePlaceholder": "e.g. AC, Non-AC",
+      "capacity": "Sharing capacity",
+      "capacityHelp": "How many beds this room holds. It can't change while a bed is occupied.",
+      "sharing": "{{count}}-sharing",
+      "rent": "Default rent per bed (₹/month)",
+      "rentHelp": "Pre-filled for new beds. Each bed keeps its own rent.",
+      "description": "Notes",
+      "capacityFrozen": "Sharing capacity can't change while a bed in this room is occupied.",
+      "capacityBelowBeds": "This room has {{count}} beds. Remove beds first, or choose at least {{count}}.",
+      "defaultRent": "Default rent"
+    },
+    "beds": {
+      "title": "Beds",
+      "add": "Add bed",
+      "empty": "No beds yet",
+      "emptyMessage": "Add one bed for each person this room is shared by.",
+      "full": "Room is full: {{count}} of {{count}} beds. Increase the sharing capacity to add another bed.",
+      "perMonth": "{{amount}}/month"
+    },
+    "bed": {
+      "addTitle": "Add bed",
+      "editTitle": "Edit bed",
+      "number": "Bed number",
+      "type": "Bed type",
+      "typePlaceholder": "e.g. Single, Bunk (upper)",
+      "rent": "Monthly rent (₹)",
+      "rentHelp": "Defaults to the room's rent. Billing uses this bed's rent.",
+      "status": "Status",
+      "statusHelp": "Until resident check-in is added, mark a bed occupied here.",
+      "occupiedLocked": "Free this bed (set it to Available) before deleting it."
+    },
+    "details": "Details"
   }
 }

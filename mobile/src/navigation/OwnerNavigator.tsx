@@ -10,6 +10,9 @@ import { OwnerTabRootScreen } from '@/screens/owner/OwnerTabRootScreen';
 import { PropertyDetailsScreen } from '@/screens/owner/properties/PropertyDetailsScreen';
 import { PropertyFormScreen } from '@/screens/owner/properties/PropertyFormScreen';
 import { PropertyListScreen } from '@/screens/owner/properties/PropertyListScreen';
+import { RoomScreen } from '@/screens/owner/structure/RoomScreen';
+import { StructureFormScreen } from '@/screens/owner/structure/StructureFormScreen';
+import { BuildingScreen, BuildingsScreen, FloorScreen } from '@/screens/owner/structure/StructureListScreens';
 import { tabIcon, tabScreenOptions } from './tabBarOptions';
 import type { OwnerStackParamList, OwnerTabParamList } from './types';
 
@@ -42,6 +45,11 @@ export function OwnerNavigator() {
       <Stack.Screen name="OwnerModule" component={OwnerModuleScreen} />
       <Stack.Screen name="PropertyDetails" component={PropertyDetailsScreen} />
       <Stack.Screen name="PropertyForm" component={PropertyFormScreen} />
+      <Stack.Screen name="StructureBuildings" component={BuildingsScreen} />
+      <Stack.Screen name="StructureBuilding" component={BuildingScreen} />
+      <Stack.Screen name="StructureFloor" component={FloorScreen} />
+      <Stack.Screen name="StructureRoom" component={RoomScreen} />
+      <Stack.Screen name="StructureForm" component={StructureFormScreen} />
     </Stack.Navigator>
   );
 }

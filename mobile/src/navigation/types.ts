@@ -24,6 +24,13 @@ export type OwnerStackParamList = {
   PropertyDetails: { propertyId: string };
   /** Without propertyId → Add property; with it → Edit property. */
   PropertyForm: { propertyId?: string; /** Open on this step (e.g. Manage photos). */ step?: 'photos' };
+  /** Structure management (Phase A): property → buildings → floors → rooms → beds. */
+  StructureBuildings: { propertyId: string };
+  StructureBuilding: { propertyId: string; buildingId: string };
+  StructureFloor: { propertyId: string; floorId: string };
+  StructureRoom: { propertyId: string; roomId: string };
+  /** Add (no id) or edit (id) one structure record. parentId: property for a building, building for a floor, floor for a room, room for a bed. */
+  StructureForm: { propertyId: string; kind: 'building' | 'floor' | 'room' | 'bed'; parentId: string; id?: string };
 };
 
 export type ResidentTabParamList = {

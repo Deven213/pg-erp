@@ -3,6 +3,7 @@
 Every resource in the PG ERP API follows one pattern (OpenAPI v0.1.0):
     GET    /resource          list (scoped to the caller's business, soft-deleted rows hidden)
     GET    /resource?id=uuid  one record
+    GET    /resource?<parent>_id=uuid  only records under that parent (contract v0.2, optional, additive)
     POST   /resource          create (no id) or update (with id) — fields not sent are left unchanged
     DELETE /resource/{param}  soft delete (is_deleted = true); refused while active child records exist
 
@@ -54,6 +55,9 @@ class ResourceSpec(Generic[M]):
     #: e.g. (Building.property_id, "buildings").
     children: list[tuple[Any, str]] = field(default_factory=list)
     order_by: list[Any] = field(default_factory=list)
+    #: Optional parent filters for GET lists (contract v0.2): query parameter name → (column, label).
+    #: The column must be reachable from the statement built by `scope` (e.g. a joined parent table).
+    filters: dict[str, tuple[Any, str]] = field(default_factory=dict)
 
 
 class CrudService(Generic[M]):
@@ -67,9 +71,12 @@ class CrudService(Generic[M]):
             stmt = self.spec.scope(stmt, self.principal)
         return stmt
 
-    def list(self) -> list[M]:
+    def list(self, filters: dict[str, uuid.UUID] | None = None) -> list[M]:
         order = self.spec.order_by or [self.spec.model.id]  # type: ignore[attr-defined]
-        return list(self.db.scalars(self._select().order_by(*order)).unique().all())
+        stmt = self._select()
+        for name, value in (filters or {}).items():
+            stmt = stmt.where(self.spec.filters[name][0] == value)
+        return list(self.db.scalars(stmt.order_by(*order)).unique().all())
 
     def get(self, record_id: uuid.UUID) -> M:
         """Returns the record only if it is inside the caller's scope (otherwise 404, never 403,
@@ -134,20 +141,43 @@ def build_crud_router(
     def to_out(obj: Any) -> BaseModel:
         return Out.model_validate(obj)
 
-    @router.get(
+    def list_or_get(**kwargs):
+        service = CrudService(spec, kwargs["db"], kwargs["principal"])
+        if kwargs["id"] is not None:
+            return ok(f"{spec.singular} fetched successfully.", to_out(service.get(kwargs["id"])))
+        filters = {name: kwargs[name] for name in spec.filters if kwargs.get(name) is not None}
+        return ok(f"{spec.plural} fetched successfully.", [to_out(o) for o in service.list(filters)])
+
+    # `id` is the v0.1.0 parameter; parent filters are optional v0.2 additions (unknown values → empty list).
+    kw = inspect.Parameter.KEYWORD_ONLY
+    list_or_get.__signature__ = inspect.Signature(  # type: ignore[attr-defined]
+        [
+            inspect.Parameter("db", kw, annotation=DbSession),
+            inspect.Parameter("principal", kw, annotation=Principal, default=Depends(read_dep)),
+            inspect.Parameter(
+                "id",
+                kw,
+                annotation=uuid.UUID | None,
+                default=Query(default=None, description="Return only this record"),
+            ),
+            *(
+                inspect.Parameter(
+                    name,
+                    kw,
+                    annotation=uuid.UUID | None,
+                    default=Query(default=None, description=f"Only {spec.plural.lower()} in this {label}"),
+                )
+                for name, (_column, label) in spec.filters.items()
+            ),
+        ]
+    )
+    router.add_api_route(
         "",
+        list_or_get,
+        methods=["GET"],
         response_model=ApiResponse[list[Out] | Out],  # type: ignore[valid-type]
         summary=f"List {spec.plural.lower()} (or one with ?id=)",
     )
-    def list_or_get(
-        db: DbSession,
-        principal: Principal = Depends(read_dep),
-        id: uuid.UUID | None = Query(default=None, description="Return only this record"),  # noqa: A002
-    ):
-        service = CrudService(spec, db, principal)
-        if id is not None:
-            return ok(f"{spec.singular} fetched successfully.", to_out(service.get(id)))
-        return ok(f"{spec.plural} fetched successfully.", [to_out(o) for o in service.list()])
 
     def save(body, db: DbSession, principal: Principal = Depends(write_dep)):
         service = CrudService(spec, db, principal)
@@ -170,7 +200,6 @@ def build_crud_router(
 
     # The existing API names the path parameter per resource (record_id, tenant_id, user_id …),
     # so the signature is built explicitly with that name.
-    kw = inspect.Parameter.KEYWORD_ONLY
     delete.__signature__ = inspect.Signature(  # type: ignore[attr-defined]
         [
             inspect.Parameter(path_param, kw, annotation=uuid.UUID, default=Path(...)),

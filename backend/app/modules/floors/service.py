@@ -33,4 +33,5 @@ SPEC: ResourceSpec[Floor] = ResourceSpec(
     guard=guard,
     children=[(Room.floor_id, "rooms")],
     order_by=[Floor.floor_number],
+    filters={"building_id": (Floor.building_id, "building"), "property_id": (Building.property_id, "property")},
 )

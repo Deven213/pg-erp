@@ -37,7 +37,7 @@ export type ModuleInfo = {
 export const ownerModules = {
   dashboard: { key: 'dashboard', title: 'Dashboard', icon: House, apiStatus: 'missing', apiNote: 'Needs occupancy, rent and expense summary endpoints.' },
   properties: { key: 'properties', title: 'Properties', icon: Building, apiStatus: 'partial', apiNote: '/properties CRUD used by the app (list, details, add, edit, delete). Response shape unverified. Missing: contact, amenities, photo upload, documents, rules.' },
-  structure: { key: 'structure', title: 'Buildings, rooms & beds', icon: BedDouble, apiStatus: 'available', apiNote: '/buildings, /floors, /rooms, /beds, /room-amenities CRUD.' },
+  structure: { key: 'structure', title: 'Buildings, rooms & beds', icon: BedDouble, apiStatus: 'available', apiNote: '/buildings, /floors, /rooms, /beds CRUD with v0.2 parent filters and capacity rules (Phase A). /room-amenities has no screen yet.' },
   residents: { key: 'residents', title: 'Residents & KYC', icon: Users, apiStatus: 'missing', apiNote: 'No resident, guardian or KYC endpoints yet.' },
   reservations: { key: 'reservations', title: 'Reservations', icon: Calendar, apiStatus: 'missing', apiNote: 'No reservation endpoints yet.' },
   finance: { key: 'finance', title: 'Rent & payments', icon: IndianRupee, apiStatus: 'missing', apiNote: 'No invoice or payment endpoints yet.' },

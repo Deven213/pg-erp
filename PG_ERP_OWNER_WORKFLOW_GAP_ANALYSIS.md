@@ -265,21 +265,21 @@ Supporting work: new services in `src/api/services/`, contract parsers like `pro
 
 ## 9. Decision register
 
-*Updated 4 Dec 2026. D12 is decided. D1–D11 are recommendations awaiting approval.*
+*Updated 4 Dec 2026. The owner approved D1–D11 as recommended and decided D12.*
 
 | # | Decision | Status | Recommendation / decision |
 |---|---|---|---|
-| D1 | Which rent bills: bed or room? | Awaiting approval | Bed rent bills; room rent is the default for new beds |
-| D2 | May capacity change after setup? | Awaiting approval | Only while the room has no active allocations, and never below the active bed count |
-| D3 | Due day per business, per property or per resident? Allowed range? | Awaiting approval | Per business, with an optional per-property override; days 1–28 |
-| D4 | Proration rounding | Awaiting approval | Days in the actual month, inclusive; round to the nearest rupee, half up |
-| D5 | When is the first invoice due? Does the check-in month's invoice also follow the due day? | Awaiting approval | Due on the check-in date; monthly invoices from the next month |
-| D6 | Can a Manager set the first-month method, due day, rent revisions and voids? | Awaiting approval | Manager may set the first-month method at check-in. Due day, rent revisions and voids are Owner-only |
-| D7 | Overpayments or advance payments | Awaiting approval | Refuse in release 1; add an advance/credit ledger later |
-| D8 | Deposit against unpaid rent at check-out | Awaiting approval | Allowed only as an explicit, recorded settlement step |
-| D9 | Parent filters on structure list endpoints (contract change) | Awaiting approval | Accept as contract v0.2 (additive, optional query parameters) |
-| D10 | KYC file storage | Awaiting approval | Supabase Storage private bucket in the **existing** project, accessed via the backend; masked numbers only |
-| D11 | Last-month proration on check-out, and notice period | Awaiting approval | Not in the approved rules; define before building check-out billing |
+| D1 | Which rent bills: bed or room? | **Approved 4 Dec 2026** | Bed rent bills; room rent is the default for new beds |
+| D2 | May capacity change after setup? | **Approved 4 Dec 2026** | Only while the room has no active allocations, and never below the active bed count |
+| D3 | Due day per business, per property or per resident? Allowed range? | **Approved 4 Dec 2026** | Per business, with an optional per-property override; days 1–28 |
+| D4 | Proration rounding | **Approved 4 Dec 2026** | Days in the actual month, inclusive; round to the nearest rupee, half up |
+| D5 | When is the first invoice due? Does the check-in month's invoice also follow the due day? | **Approved 4 Dec 2026** | Due on the check-in date; monthly invoices from the next month |
+| D6 | Can a Manager set the first-month method, due day, rent revisions and voids? | **Approved 4 Dec 2026** | Manager may set the first-month method at check-in. Due day, rent revisions and voids are Owner-only |
+| D7 | Overpayments or advance payments | **Approved 4 Dec 2026** | Refuse in release 1; add an advance/credit ledger later |
+| D8 | Deposit against unpaid rent at check-out | **Approved 4 Dec 2026** | Allowed only as an explicit, recorded settlement step |
+| D9 | Parent filters on structure list endpoints (contract change) | **Approved 4 Dec 2026** | Accept as contract v0.2 (additive, optional query parameters) |
+| D10 | KYC file storage | **Approved 4 Dec 2026** | Supabase Storage private bucket in the **existing** project, accessed via the backend; masked numbers only |
+| D11 | Last-month proration on check-out, and notice period | **Approved 4 Dec 2026** | Not in the approved rules; define before building check-out billing |
 | D12 | Database for development and new features | **Decided by the owner, 4 Dec 2026** | **Use the existing Supabase PostgreSQL database. No new Supabase project or database will be created.** All work follows the safeguards in 9.1 |
 
 ### 9.1 D12 safeguards (owner requirements, binding for every migration)
